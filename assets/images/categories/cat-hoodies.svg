@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Hoodies Category Placeholder">
+  <defs>
+    <linearGradient id="catBg2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#111312"/>
+      <stop offset="100%" stop-color="#223329"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#catBg2)"/>
+  <rect x="36" y="36" width="728" height="928" fill="none" stroke="#AEB9A6" stroke-opacity="0.25" stroke-width="2"/>
+  <!-- Hood -->
+  <path d="M330 225 C330 165 470 165 470 225 L495 270 L305 270 Z" fill="#294737" stroke="#F5F5F0" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Hoodie Body -->
+  <path d="M305 270 L215 320 L150 530 L225 565 L270 420 L270 740 L530 740 L530 420 L575 565 L650 530 L585 320 L495 270 Z" fill="#111312" fill-opacity="0.8" stroke="#F5F5F0" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Pocket -->
+  <path d="M325 570 L475 570 L495 660 L305 660 Z" fill="none" stroke="#71836B" stroke-width="3"/>
+  <line x1="382" y1="270" x2="382" y2="355" stroke="#BFC2BF" stroke-width="3"/>
+  <line x1="418" y1="270" x2="418" y2="355" stroke="#BFC2BF" stroke-width="3"/>
+  <text x="400" y="845" text-anchor="middle" fill="#F5F5F0" font-family="system-ui, sans-serif" font-size="28" font-weight="800" letter-spacing="4">HOODIES</text>
+  <text x="400" y="885" text-anchor="middle" fill="#AEB9A6" font-family="monospace" font-size="14" letter-spacing="2">CATEGORY PLACEHOLDER (4:5)</text>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Sample Hoodie 001 Back Placeholder">
+  <rect width="800" height="1000" fill="#F5F5F0"/>
+  <rect x="28" y="28" width="744" height="944" fill="none" stroke="#BFC2BF" stroke-width="2"/>
+  <path d="M325 185 C325 125 475 125 475 185 L500 235 L300 235 Z" fill="#1D2621" stroke="#111312" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M300 235 L205 290 L135 515 L215 550 L265 405 L265 755 L535 755 L535 405 L585 550 L665 515 L595 290 L500 235 Z" fill="#191C1A" stroke="#294737" stroke-width="4" stroke-linejoin="round"/>
+  <rect x="315" y="345" width="170" height="170" rx="10" fill="none" stroke="#AEB9A6" stroke-width="3" stroke-dasharray="6 5"/>
+  <text x="400" y="435" text-anchor="middle" fill="#AEB9A6" font-family="system-ui, sans-serif" font-size="20" font-weight="700" letter-spacing="3">BACK DETAIL</text>
+  <text x="400" y="845" text-anchor="middle" fill="#111312" font-family="system-ui, sans-serif" font-size="22" font-weight="800" letter-spacing="2">SAMPLE PHOTO PLACEHOLDER</text>
+  <text x="400" y="882" text-anchor="middle" fill="#294737" font-family="monospace" font-size="14">HOODIE-001 • BACK VIEW (4:5)</text>
+</svg>

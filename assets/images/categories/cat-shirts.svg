@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="T-Shirts Category Placeholder">
+  <defs>
+    <linearGradient id="catBg1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#171A18"/>
+      <stop offset="100%" stop-color="#294737"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#catBg1)"/>
+  <rect x="36" y="36" width="728" height="928" fill="none" stroke="#AEB9A6" stroke-opacity="0.25" stroke-width="2"/>
+  <path d="M240 280 L315 230 C355 258 445 258 485 230 L560 280 L635 375 L555 435 L510 385 L510 730 L290 730 L290 385 L245 435 L165 375 Z" fill="#111312" fill-opacity="0.7" stroke="#F5F5F0" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M350 450 L390 390 L418 425 L438 398 L465 450 Z" fill="#71836B" stroke="#BFC2BF" stroke-width="2"/>
+  <text x="400" y="845" text-anchor="middle" fill="#F5F5F0" font-family="system-ui, sans-serif" font-size="28" font-weight="800" letter-spacing="4">T-SHIRTS</text>
+  <text x="400" y="885" text-anchor="middle" fill="#AEB9A6" font-family="monospace" font-size="14" letter-spacing="2">CATEGORY PLACEHOLDER (4:5)</text>
+</svg>

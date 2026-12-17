@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Sample Earring 002 Placeholder">
+  <rect width="800" height="1000" fill="#141715"/>
+  <rect x="28" y="28" width="744" height="944" fill="none" stroke="#BFC2BF" stroke-opacity="0.35" stroke-width="2"/>
+  <circle cx="320" cy="460" r="105" fill="none" stroke="#BFC2BF" stroke-width="18"/>
+  <circle cx="320" cy="460" r="105" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="3"/>
+  <circle cx="480" cy="460" r="105" fill="none" stroke="#BFC2BF" stroke-width="18"/>
+  <circle cx="480" cy="460" r="105" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="3"/>
+  <text x="400" y="845" text-anchor="middle" fill="#F5F5F0" font-family="system-ui, sans-serif" font-size="22" font-weight="800" letter-spacing="2">SAMPLE PHOTO PLACEHOLDER</text>
+  <text x="400" y="882" text-anchor="middle" fill="#BFC2BF" font-family="monospace" font-size="14">EARRING-002 • SILVER HOOPS (4:5)</text>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Sample Earring 003 Placeholder">
+  <rect width="800" height="1000" fill="#141715"/>
+  <rect x="28" y="28" width="744" height="944" fill="none" stroke="#BFC2BF" stroke-opacity="0.35" stroke-width="2"/>
+  <polygon points="320,300 370,400 320,560 270,400" fill="#252827" stroke="#BFC2BF" stroke-width="8"/>
+  <polygon points="480,300 530,400 480,560 430,400" fill="#252827" stroke="#BFC2BF" stroke-width="8"/>
+  <circle cx="320" cy="280" r="16" fill="none" stroke="#BFC2BF" stroke-width="6"/>
+  <circle cx="480" cy="280" r="16" fill="none" stroke="#BFC2BF" stroke-width="6"/>
+  <text x="400" y="845" text-anchor="middle" fill="#F5F5F0" font-family="system-ui, sans-serif" font-size="22" font-weight="800" letter-spacing="2">SAMPLE PHOTO PLACEHOLDER</text>
+  <text x="400" y="882" text-anchor="middle" fill="#BFC2BF" font-family="monospace" font-size="14">EARRING-003 • GOTHIC BLACK/SILVER (4:5)</text>
+</svg>

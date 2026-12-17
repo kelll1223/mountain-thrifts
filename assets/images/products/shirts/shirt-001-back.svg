@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Sample Shirt 001 Back Placeholder">
+  <rect width="800" height="1000" fill="#F5F5F0"/>
+  <rect x="28" y="28" width="744" height="944" fill="none" stroke="#BFC2BF" stroke-width="2"/>
+  <path d="M220 230 L310 175 C365 188 435 188 490 175 L580 230 L665 340 L575 405 L520 345 L520 760 L280 760 L280 345 L225 405 L135 340 Z" fill="#191C1A" stroke="#294737" stroke-width="4" stroke-linejoin="round"/>
+  <text x="400" y="395" text-anchor="middle" fill="#AEB9A6" font-family="system-ui, sans-serif" font-size="26" font-weight="800" letter-spacing="5">BACK PRINT</text>
+  <path d="M325 495 L385 415 L415 455 L440 422 L485 495 Z" fill="none" stroke="#71836B" stroke-width="4" stroke-linejoin="round"/>
+  <text x="400" y="845" text-anchor="middle" fill="#111312" font-family="system-ui, sans-serif" font-size="22" font-weight="800" letter-spacing="2">SAMPLE PHOTO PLACEHOLDER</text>
+  <text x="400" y="882" text-anchor="middle" fill="#294737" font-family="monospace" font-size="14">SHIRT-001 • BACK VIEW (4:5)</text>
+</svg>

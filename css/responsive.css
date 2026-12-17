@@ -1,0 +1,171 @@
+/* ============================================================================
+ * MOUNTAIN THRIFTS — RESPONSIVE BREAKPOINTS (TABLET & MOBILE)
+ * Intentional layouts for Android, iPhone, iPad, and Windows Desktop
+ * ========================================================================== */
+
+@media (max-width: 1080px) {
+  .products-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .benefits-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .checkout-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 860px) {
+  .desktop-nav {
+    display: none;
+  }
+
+  .hamburger-btn {
+    display: inline-flex;
+  }
+
+  .hero-frame {
+    aspect-ratio: auto;
+    min-height: 410px;
+  }
+
+  .hero-content {
+    padding: 2rem 1.5rem;
+  }
+
+  .categories-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+
+  .shop-controls-row {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-body {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    padding: 1.25rem;
+  }
+
+  .two-col-grid,
+  .footer-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .option-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .gcash-box {
+    grid-template-columns: 1fr;
+    justify-items: start;
+  }
+}
+
+@media (max-width: 640px) {
+  .container {
+    width: min(1240px, 100% - 1.5rem);
+  }
+
+  .header-inner {
+    min-height: 60px;
+  }
+
+  .brand-slogan {
+    display: none;
+  }
+
+  .brand-name {
+    font-size: 0.88rem;
+    letter-spacing: 0.08em;
+  }
+
+  .cart-trigger__label {
+    display: none;
+  }
+
+  .hero-section {
+    padding: 1.25rem 0 2.25rem;
+  }
+
+  .hero-frame {
+    min-height: 360px;
+  }
+
+  .hero-content {
+    padding: 1.5rem 1.15rem;
+  }
+
+  .hero-actions {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .hero-actions .btn {
+    width: 100%;
+  }
+
+  .section {
+    padding: 2.75rem 0;
+  }
+
+  .categories-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .category-card {
+    aspect-ratio: 16 / 10;
+  }
+
+  /* Intentional 2-column mobile product gallery */
+  .products-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .product-card__body {
+    padding: 0.75rem;
+    gap: 0.35rem;
+  }
+
+  .product-card__title {
+    font-size: 0.88rem;
+  }
+
+  .product-card__price {
+    font-size: 0.94rem;
+  }
+
+  .product-card__actions {
+    grid-template-columns: 1fr;
+  }
+
+  .benefits-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .checkout-progress {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .checkout-card {
+    padding: 1.15rem;
+  }
+
+  .form-grid,
+  .receipt-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .receipt-header,
+  .receipt-section {
+    padding: 1.15rem;
+  }
+
+  .receipt-actions-row .btn {
+    width: 100%;
+  }
+}

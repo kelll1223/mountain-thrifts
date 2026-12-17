@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Mountain Thrifts Favicon">
+  <rect width="64" height="64" rx="12" fill="#111312"/>
+  <path d="M10 47 L26 20 L35 34 L42 24 L54 47 Z" fill="#294737"/>
+  <path d="M10 47 L26 20 L35 34 L42 24 L54 47" fill="none" stroke="#F5F5F0" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M21 29 L26 20 L31 29" fill="none" stroke="#BFC2BF" stroke-width="2" stroke-linejoin="round"/>
+</svg>

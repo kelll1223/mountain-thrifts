@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mountain Thrifts | Streetwear, Thrift &amp; Accessories</title>
+    <meta
+      name="description"
+      content="Mountain Thrifts — Modern streetwear, curated vintage thrift fashion, hoodies, T-shirts, and gothic/silver accessories in Bay, Laguna, Philippines. Wear the culture."
+    />
+    <meta property="og:title" content="Mountain Thrifts | Streetwear, Thrift &amp; Accessories" />
+    <meta
+      property="og:description"
+      content="Discover streetwear pieces, timeless thrift finds, and accessories that define your style. Local meet-ups around Bay, Laguna &amp; Messenger checkout."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#111312" />
+
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+  </head>
+  <body>
+    <!-- Top Announcement Strip -->
+    <div class="top-strip no-print">
+      <div class="container">
+        <strong>MOUNTAIN THRIFTS</strong> &bull; WEAR THE CULTURE. &bull; BAY, LAGUNA &amp; NEARBY MEET-UPS
+      </div>
+    </div>
+
+    <!-- Site Header -->
+    <header class="site-header no-print">
+      <div class="container header-inner">
+        <button
+          type="button"
+          class="hamburger-btn"
+          id="open-mobile-nav-btn"
+          aria-label="Open navigation menu"
+          aria-controls="mobile-nav-drawer"
+          aria-expanded="false"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+
+        <a href="#home" class="brand-link" data-nav="home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 44 44" fill="none">
+              <path
+                d="M7 33 L18 14 L24 23 L29 16 L37 33 Z"
+                fill="#111312"
+                stroke="#F5F5F0"
+                stroke-width="2.4"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">MOUNTAIN THRIFTS</span>
+            <span class="brand-slogan">WEAR THE CULTURE.</span>
+          </span>
+        </a>
+
+        <nav class="desktop-nav" aria-label="Primary Navigation">
+          <button type="button" class="nav-link is-active" data-nav="home">Home</button>
+          <button type="button" class="nav-link" data-nav="shop">Shop</button>
+          <button type="button" class="nav-link" data-nav="about">About</button>
+          <button type="button" class="nav-link" data-nav="contact">Contact</button>
+        </nav>
+
+        <div class="header-actions">
+          <button type="button" class="cart-trigger" id="open-cart-btn" aria-label="Open shopping cart">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <path d="M16 10a4 4 0 0 1-8 0" />
+            </svg>
+            <span class="cart-trigger__label">Cart</span>
+            <span class="cart-count" id="cart-badge">0</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-nav-drawer" class="mobile-nav-drawer hidden no-print" role="dialog" aria-modal="true" aria-label="Mobile menu">
+      <div class="mobile-nav-panel">
+        <div class="mobile-nav-head">
+          <div>
+            <div class="brand-name">MOUNTAIN THRIFTS</div>
+            <div class="brand-slogan">WEAR THE CULTURE.</div>
+          </div>
+          <button type="button" class="btn btn--outline-light btn--sm" id="close-mobile-nav-btn" aria-label="Close navigation menu">
+            Close
+          </button>
+        </div>
+        <div class="mobile-nav-links">
+          <button type="button" class="nav-link" data-nav="home">Home</button>
+          <button type="button" class="nav-link" data-nav="shop">Shop All Pieces</button>
+          <button type="button" class="nav-link" data-nav="about">About Us</button>
+          <button type="button" class="nav-link" data-nav="contact">Contact &amp; Messenger</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main id="main-content">
+      <!-- ==================== VIEW: HOME ==================== -->
+      <section id="view-home" class="page-view">
+        <!-- Hero -->
+        <div class="hero-section">
+          <div class="container">
+            <div class="hero-frame">
+              <img
+                src="assets/images/hero/hero-banner.svg"
+                alt="Mountain Thrifts editorial streetwear banner placeholder"
+                class="hero-bg-img"
+              />
+              <div class="hero-overlay"></div>
+              <div class="hero-content">
+                <span class="hero-badge">MOUNTAIN THRIFTS &bull; WEAR THE CULTURE.</span>
+                <h1 class="hero-title">FIND YOUR STYLE.</h1>
+                <p class="hero-desc">
+                  Discover streetwear pieces, timeless thrift finds, and accessories that define your style.
+                </p>
+                <div class="hero-actions">
+                  <button type="button" class="btn btn--primary" data-nav="shop">SHOP NOW</button>
+                  <button type="button" class="btn btn--outline-light" id="hero-explore-btn">EXPLORE COLLECTION</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Featured Collections (3 Category Cards) -->
+        <section class="section" id="collections-section">
+          <div class="container">
+            <div class="section-header">
+              <div>
+                <span class="eyebrow">01 / Curated Categories</span>
+                <h2 class="section-title">Featured Collections</h2>
+                <p class="section-subtitle">
+                  Independent thrift rotation across streetwear tees, heavyweight hoodies, and silver/gothic accessories.
+                </p>
+              </div>
+              <button type="button" class="btn btn--outline btn--sm" data-nav="shop">View Full Catalog</button>
+            </div>
+
+            <div class="categories-grid">
+              <button type="button" class="category-card" data-category-jump="shirts">
+                <img src="assets/images/categories/cat-shirts.svg" alt="T-Shirts category placeholder" loading="lazy" />
+                <div class="category-card__overlay">
+                  <span class="category-card__tag">Category 01</span>
+                  <h3 class="category-card__title">T-Shirts</h3>
+                  <span class="category-card__cta">Vintage, Graphic &amp; Oversized &rarr;</span>
+                </div>
+              </button>
+
+              <button type="button" class="category-card" data-category-jump="hoodies">
+                <img src="assets/images/categories/cat-hoodies.svg" alt="Hoodies category placeholder" loading="lazy" />
+                <div class="category-card__overlay">
+                  <span class="category-card__tag">Category 02</span>
+                  <h3 class="category-card__title">Hoodies</h3>
+                  <span class="category-card__cta">Oversized, Zip-Up &amp; Streetwear &rarr;</span>
+                </div>
+              </button>
+
+              <button type="button" class="category-card" data-category-jump="earrings">
+                <img src="assets/images/categories/cat-earrings.svg" alt="Earrings category placeholder" loading="lazy" />
+                <div class="category-card__overlay">
+                  <span class="category-card__tag">Category 03</span>
+                  <h3 class="category-card__title">Earrings</h3>
+                  <span class="category-card__cta">Silver, Hoops &amp; Gothic Accents &rarr;</span>
+                </div>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Featured Products -->
+        <section class="section section--white">
+          <div class="container">
+            <div class="section-header">
+              <div>
+                <span class="eyebrow">02 / Highlighted Drops</span>
+                <h2 class="section-title">Featured Products</h2>
+                <p class="section-subtitle">
+                  Sample inventory entries below demonstrate live cart &amp; checkout behavior until real stock photos are added.
+                </p>
+              </div>
+              <button type="button" class="btn btn--outline btn--sm" id="home-featured-shop-btn">Browse All</button>
+            </div>
+            <div class="products-grid" id="home-featured-grid"></div>
+          </div>
+        </section>
+
+        <!-- New Arrivals -->
+        <section class="section">
+          <div class="container">
+            <div class="section-header">
+              <div>
+                <span class="eyebrow">03 / Fresh Rotation</span>
+                <h2 class="section-title">New Arrivals</h2>
+                <p class="section-subtitle">Latest pieces added to the Mountain Thrifts catalog.</p>
+              </div>
+              <button type="button" class="btn btn--primary btn--sm" data-nav="shop">Shop New Arrivals</button>
+            </div>
+            <div class="products-grid" id="home-arrivals-grid"></div>
+          </div>
+        </section>
+
+        <!-- Brand Intro & Shopping Benefits -->
+        <section class="section section--dark">
+          <div class="container">
+            <div class="section-header">
+              <div>
+                <span class="eyebrow eyebrow--dark">04 / Mountain Thrifts Standard</span>
+                <h2 class="section-title">Built for Local Streetwear &amp; Safe Transactions</h2>
+                <p class="section-subtitle" id="home-brand-intro"></p>
+              </div>
+              <button type="button" class="btn btn--outline-light btn--sm" data-nav="about">Read About Us</button>
+            </div>
+
+            <div class="benefits-grid">
+              <div class="benefit-card">
+                <span class="benefit-card__num">01 / TRANSPARENT LISTINGS</span>
+                <h3>Honest Tagging</h3>
+                <p>Verified brands are stated only when verified. Inspired jewelry styles are clearly labeled as unbranded.</p>
+              </div>
+              <div class="benefit-card">
+                <span class="benefit-card__num">02 / LAGUNA MEET-UPS</span>
+                <h3>Bay, LB &amp; Calauan</h3>
+                <p>Request public, well-lit meet-up spots, local delivery, or seller-approved pickup directly at checkout.</p>
+              </div>
+              <div class="benefit-card">
+                <span class="benefit-card__num">03 / NO ACCOUNT NEEDED</span>
+                <h3>Fast Guest Checkout</h3>
+                <p>No sign-ups or passwords. Build your cart, choose GCash or enabled cash options, and generate an instant receipt.</p>
+              </div>
+              <div class="benefit-card">
+                <span class="benefit-card__num">04 / MESSENGER CONFIRMATION</span>
+                <h3>Direct Seller Verification</h3>
+                <p>Send your copied receipt straight to Mountain Thrifts on Messenger to confirm stock, fees, and meet-up schedule.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Home Contact Banner -->
+        <section class="section">
+          <div class="container">
+            <div class="info-panel two-col-grid" style="align-items: center;">
+              <div>
+                <span class="eyebrow">05 / Direct Assistance</span>
+                <h2 class="section-title" style="margin-top: 0.35rem;">Questions Before Ordering?</h2>
+                <p style="color: var(--text-muted); margin-top: 0.6rem;">
+                  Message Mountain Thrifts directly for sizing checks, meet-up availability around Bay, Laguna, or delivery inquiries.
+                </p>
+              </div>
+              <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: flex-end;">
+                <button type="button" class="btn btn--primary" data-nav="contact">Contact &amp; Links</button>
+                <button type="button" class="btn btn--outline" data-nav="shop">Go to Shop</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- ==================== VIEW: SHOP ==================== -->
+      <section id="view-shop" class="page-view hidden">
+        <div class="section">
+          <div class="container">
+            <div class="section-header">
+              <div>
+                <span class="eyebrow">Catalog / Mountain Thrifts</span>
+                <h1 class="section-title">Shop All Pieces</h1>
+                <p class="section-subtitle">
+                  Filter by T-Shirts, Hoodies, or Earrings. Only items marked available with positive stock can be added to your cart.
+                </p>
+              </div>
+            </div>
+
+            <div class="shop-toolbar">
+              <div class="filter-pills" role="group" aria-label="Category filters">
+                <button type="button" class="filter-pill is-active" data-filter-category="all">All</button>
+                <button type="button" class="filter-pill" data-filter-category="shirts">T-Shirts</button>
+                <button type="button" class="filter-pill" data-filter-category="hoodies">Hoodies</button>
+                <button type="button" class="filter-pill" data-filter-category="earrings">Earrings</button>
+              </div>
+
+              <div class="shop-controls-row">
+                <div>
+                  <label class="sr-only" for="shop-search-input">Search products</label>
+                  <input
+                    id="shop-search-input"
+                    type="search"
+                    class="input"
+                    placeholder="Search tees, hoodies, earrings, sizes..."
+                  />
+                </div>
+                <div>
+                  <label class="sr-only" for="shop-availability-select">Filter availability or collection</label>
+                  <select id="shop-availability-select" class="select">
+                    <option value="all">Collection: All Items</option>
+                    <option value="available">Available Only</option>
+                    <option value="featured">Featured Products</option>
+                    <option value="new">New Arrivals</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="sr-only" for="shop-sort-select">Sort products</label>
+                  <select id="shop-sort-select" class="select">
+                    <option value="featured">Sort: Featured</option>
+                    <option value="price-asc">Price: Low to High (₱)</option>
+                    <option value="price-desc">Price: High to Low (₱)</option>
+                    <option value="name-asc">Name: A to Z</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="shop-results-bar">
+              <span id="shop-results-count">Showing 0 products</span>
+              <button type="button" class="btn btn--outline btn--sm" id="shop-reset-filters-btn">Reset Filters</button>
+            </div>
+
+            <div class="products-grid" id="shop-products-grid"></div>
+            <div id="shop-empty-state" class="info-panel hidden" style="text-align: center; padding: 3rem 1.5rem;">
+              <h3>No matching products found</h3>
+              <p style="color: var(--text-muted); margin: 0.5rem 0 1.25rem;">
+                Try clearing your search or switching category filters.
+              </p>
+              <button type="button" class="btn btn--primary btn--sm" id="shop-empty-reset-btn">Show All Products</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: ABOUT ==================== -->
+      <section id="view-about" class="page-view hidden">
+        <div class="section">
+          <div class="container">
+            <div class="section-header">
+              <div>
+                <span class="eyebrow">Brand Identity / Editable</span>
+                <h1 class="section-title">About Mountain Thrifts</h1>
+              </div>
+            </div>
+
+            <div class="two-col-grid">
+              <div class="info-panel">
+                <span class="eyebrow">Who We Are</span>
+                <h2 style="margin-top: 0.4rem; margin-bottom: 0.85rem;">WEAR THE CULTURE.</h2>
+                <p id="about-summary-text" style="margin-top: 0;"></p>
+                <div class="notice-box" id="about-editable-note" style="margin-top: 1.25rem;"></div>
+              </div>
+
+              <div class="info-panel info-panel--dark">
+                <span class="eyebrow eyebrow--dark">Transparency &amp; Authenticity Policy</span>
+                <h2 style="margin-top: 0.4rem; margin-bottom: 0.85rem; color: var(--white);">How Our Storefront Works</h2>
+                <ul style="margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.65rem; color: #d5dad3;">
+                  <li><strong>Honest Labeling:</strong> Inspired jewelry pieces (such as cross or gothic designs) are never misrepresented as authentic luxury brands.</li>
+                  <li><strong>Live Stock Confirmation:</strong> Because this static storefront has no central database, item availability and meet-up schedules are confirmed manually by the seller on Messenger.</li>
+                  <li><strong>Laguna Meet-ups &amp; Delivery:</strong> Meet-ups operate around Bay, Laguna and configured nearby municipalities in public, well-lit locations.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: CONTACT ==================== -->
+      <section id="view-contact" class="page-view hidden">
+        <div class="section">
+          <div class="container">
+            <div class="section-header">
+              <div>
+                <span class="eyebrow">Reach Out / Configured Links</span>
+                <h1 class="section-title">Contact Mountain Thrifts</h1>
+                <p class="section-subtitle">
+                  Links below pull directly from <code>js/config.js</code> so the owner can update them in one place.
+                </p>
+              </div>
+            </div>
+
+            <div class="two-col-grid">
+              <div class="info-panel" id="contact-links-card"></div>
+              <div class="info-panel info-panel--dark" id="contact-meetup-card"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: CHECKOUT ==================== -->
+      <section id="view-checkout" class="page-view hidden">
+        <div class="section">
+          <div class="container">
+            <div class="section-header">
+              <div>
+                <span class="eyebrow">Guest Checkout / No Account Needed</span>
+                <h1 class="section-title">Checkout</h1>
+                <p class="section-subtitle">
+                  Complete the 5 steps below to generate your order receipt for Messenger confirmation.
+                </p>
+              </div>
+              <button type="button" class="btn btn--outline btn--sm" data-nav="shop">Back to Shop</button>
+            </div>
+
+            <div class="checkout-progress" id="checkout-progress" aria-label="Checkout Steps"></div>
+            <div id="checkout-root"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: RECEIPT ==================== -->
+      <section id="view-receipt" class="page-view hidden">
+        <div class="section">
+          <div class="container">
+            <div id="receipt-root"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer no-print">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <div class="brand-name" style="font-size: 1.1rem;">MOUNTAIN THRIFTS</div>
+            <div class="brand-slogan" style="margin-top: 0.25rem;">WEAR THE CULTURE.</div>
+            <p style="color: #b7beb5; font-size: 0.9rem; max-width: 40ch; margin-top: 0.85rem;">
+              Streetwear, curated thrift apparel, and accessories around Bay, Laguna. All orders and meet-up schedules are verified manually via Messenger.
+            </p>
+          </div>
+          <div>
+            <h4 style="color: var(--white); margin-bottom: 0.75rem;">Storefront</h4>
+            <div style="display: flex; flex-direction: column; gap: 0.45rem; font-size: 0.9rem; color: var(--sage);">
+              <a href="#home" data-nav="home">Home</a>
+              <a href="#shop" data-nav="shop">Shop Catalog</a>
+              <a href="#about" data-nav="about">About Us</a>
+              <a href="#contact" data-nav="contact">Contact &amp; Messenger</a>
+            </div>
+          </div>
+          <div>
+            <h4 style="color: var(--white); margin-bottom: 0.75rem;">Fulfillment &amp; Payment</h4>
+            <div style="display: flex; flex-direction: column; gap: 0.45rem; font-size: 0.9rem; color: #b7beb5;">
+              <span>Local Meet-up (Bay, LB, Calauan)</span>
+              <span>Local Delivery (Seller Confirmed)</span>
+              <span>Seller-Approved Pickup</span>
+              <span>GCash / Enabled Cash Options</span>
+            </div>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>&copy; <span id="footer-year"></span> MOUNTAIN THRIFTS. Static Storefront Ready for Vercel.</span>
+          <span>Currency: Philippine Peso (₱)</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Product Detail Modal -->
+    <div id="product-modal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="modal-product-title">
+      <div class="modal-dialog">
+        <button type="button" class="modal-close" id="close-product-modal" aria-label="Close product details">&times;</button>
+        <div class="modal-body" id="product-modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Shopping Cart Drawer -->
+    <div id="cart-drawer-backdrop" class="drawer-backdrop hidden no-print" role="dialog" aria-modal="true" aria-label="Shopping Cart">
+      <aside class="cart-drawer">
+        <div class="cart-drawer__header">
+          <div>
+            <h2 style="font-size: 1.15rem; color: var(--white);">Your Cart</h2>
+            <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--sage);" id="cart-drawer-subtitle">0 items</span>
+          </div>
+          <button type="button" class="btn btn--outline-light btn--sm" id="close-cart-btn">Close</button>
+        </div>
+
+        <div class="cart-drawer__body" id="cart-drawer-items"></div>
+
+        <div class="cart-drawer__footer" id="cart-drawer-footer">
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <strong id="cart-subtotal-display">₱0</strong>
+          </div>
+          <div class="summary-row summary-row--total">
+            <span>Estimated Total</span>
+            <span id="cart-total-display">₱0</span>
+          </div>
+          <small style="color: var(--text-muted); font-size: 0.78rem;">
+            Delivery fee (if applicable) and stock availability are confirmed during checkout &amp; Messenger verification.
+          </small>
+          <button type="button" class="btn btn--primary btn--full" id="cart-checkout-btn">Proceed to Checkout</button>
+          <button type="button" class="btn btn--outline btn--full btn--sm" id="cart-continue-btn">Continue Shopping</button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Toast Notification Region -->
+    <div id="toast-region" class="toast-region no-print" aria-live="polite"></div>
+
+    <!-- Modular Vanilla JS -->
+    <script src="js/config.js"></script>
+    <script src="js/products.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/receipt.js"></script>
+    <script src="js/checkout.js"></script>
+    <script src="js/script.js"></script>
+  </body>
+</html>

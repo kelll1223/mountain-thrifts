@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-label="GCash QR Code Placeholder">
+  <rect width="600" height="600" rx="24" fill="#FFFFFF"/>
+  <rect x="24" y="24" width="552" height="552" rx="16" fill="#F5F5F0" stroke="#294737" stroke-width="3" stroke-dasharray="10 8"/>
+  <!-- Corner QR Finder Squares -->
+  <rect x="90" y="90" width="110" height="110" rx="8" fill="none" stroke="#111312" stroke-width="14"/>
+  <rect x="122" y="122" width="46" height="46" fill="#294737"/>
+  <rect x="400" y="90" width="110" height="110" rx="8" fill="none" stroke="#111312" stroke-width="14"/>
+  <rect x="432" y="122" width="46" height="46" fill="#294737"/>
+  <rect x="90" y="400" width="110" height="110" rx="8" fill="none" stroke="#111312" stroke-width="14"/>
+  <rect x="122" y="432" width="46" height="46" fill="#294737"/>
+  <!-- Center Label -->
+  <rect x="150" y="245" width="300" height="110" rx="12" fill="#111312"/>
+  <text x="300" y="292" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="22" font-weight="800" letter-spacing="2">GCASH QR</text>
+  <text x="300" y="325" text-anchor="middle" fill="#AEB9A6" font-family="monospace" font-size="14">OWNER TO UPLOAD REAL QR</text>
+  <text x="300" y="545" text-anchor="middle" fill="#294737" font-family="monospace" font-size="13" font-weight="700">assets/images/payment/gcash-qr-placeholder.svg</text>
+</svg>

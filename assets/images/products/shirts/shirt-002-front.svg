@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Sample Shirt 002 Front Placeholder">
+  <rect width="800" height="1000" fill="#F5F5F0"/>
+  <rect x="28" y="28" width="744" height="944" fill="none" stroke="#BFC2BF" stroke-width="2"/>
+  <path d="M210 235 L310 175 C355 205 445 205 490 175 L590 235 L680 355 L585 420 L530 355 L530 760 L270 760 L270 355 L215 420 L120 355 Z" fill="#294737" stroke="#111312" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="400" cy="400" r="78" fill="none" stroke="#F5F5F0" stroke-width="3" stroke-dasharray="8 6"/>
+  <text x="400" y="408" text-anchor="middle" fill="#F5F5F0" font-family="system-ui, sans-serif" font-size="22" font-weight="800" letter-spacing="3">OVERSIZED</text>
+  <text x="400" y="845" text-anchor="middle" fill="#111312" font-family="system-ui, sans-serif" font-size="22" font-weight="800" letter-spacing="2">SAMPLE PHOTO PLACEHOLDER</text>
+  <text x="400" y="882" text-anchor="middle" fill="#294737" font-family="monospace" font-size="14">SHIRT-002 • FRONT VIEW (4:5)</text>
+</svg>
