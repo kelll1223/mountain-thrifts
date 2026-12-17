@@ -4,8 +4,16 @@
  * ========================================================================== */
 
 @media (max-width: 1080px) {
+  .categories-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .products-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .upcoming-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .benefits-grid {
@@ -14,6 +22,25 @@
 
   .checkout-layout {
     grid-template-columns: 1fr;
+  }
+
+  .admin-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-product-row {
+    grid-template-columns: 72px 1fr;
+  }
+
+  .admin-product-controls,
+  .admin-product-actions {
+    grid-column: 1 / -1;
+  }
+
+  .admin-product-actions {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
   }
 }
 
@@ -31,12 +58,18 @@
     min-height: 410px;
   }
 
-  .hero-content {
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
     padding: 2rem 1.5rem;
   }
 
+  .hero-content {
+    padding: 0;
+  }
+
   .categories-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.9rem;
   }
 
@@ -95,8 +128,17 @@
     min-height: 360px;
   }
 
-  .hero-content {
+  .hero-grid {
     padding: 1.5rem 1.15rem;
+    gap: 1.35rem;
+  }
+
+  .tee-3d-scene {
+    width: min(200px, 56vw);
+  }
+
+  .hero-content {
+    padding: 0;
   }
 
   .hero-actions {
@@ -113,11 +155,28 @@
   }
 
   .categories-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
   }
 
   .category-card {
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 4 / 5;
+  }
+
+  .category-card__overlay {
+    padding: 0.85rem;
+  }
+
+  .category-card__title {
+    font-size: 1.1rem;
+  }
+
+  .category-card__cta {
+    font-size: 0.65rem;
+  }
+
+  .upcoming-grid {
+    grid-template-columns: 1fr;
   }
 
   /* Intentional 2-column mobile product gallery */
@@ -131,16 +190,58 @@
     gap: 0.35rem;
   }
 
+  .product-card__meta {
+    font-size: 0.66rem;
+  }
+
   .product-card__title {
-    font-size: 0.88rem;
+    font-size: 0.86rem;
   }
 
   .product-card__price {
-    font-size: 0.94rem;
+    font-size: 0.9rem;
   }
 
   .product-card__actions {
     grid-template-columns: 1fr;
+  }
+
+  .size-pills-row {
+    gap: 0.24rem;
+  }
+
+  .size-pill {
+    padding: 0.16rem 0.38rem;
+    font-size: 0.62rem;
+    white-space: normal;
+  }
+
+  .size-options-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+
+  .size-options-row[data-size-count="1"] {
+    grid-template-columns: 1fr;
+  }
+
+  .size-option-btn {
+    width: 100%;
+    padding: 0.48rem 0.4rem;
+    font-size: 0.74rem;
+  }
+
+  .shop-category-banner {
+    padding: 1rem;
+  }
+
+  .soon-category-summary {
+    padding: 0.85rem 1rem;
+  }
+
+  .soon-category-body {
+    padding: 0.85rem;
   }
 
   .benefits-grid {
@@ -167,5 +268,20 @@
 
   .receipt-actions-row .btn {
     width: 100%;
+  }
+
+  .admin-stats-grid,
+  .admin-product-controls {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 380px) {
+  .categories-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .category-card {
+    aspect-ratio: 16 / 10;
   }
 }

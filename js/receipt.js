@@ -37,10 +37,12 @@ window.Receipt = (function () {
   }
 
   function buildPlainTextReceipt(order) {
+    const ownerReseller = window.STORE_CONFIG?.ownerReseller || "KelOnSocials969";
     const lines = [
       "========================================",
       "MOUNTAIN THRIFTS — ORDER RECEIPT",
       "WEAR THE CULTURE.",
+      `Owner / Reseller: ${ownerReseller}`,
       "========================================",
       `Order Reference: ${order.reference}`,
       `Date & Time: ${order.createdAtText}`,
@@ -69,7 +71,7 @@ window.Receipt = (function () {
         lines.push(`Meet-up Message: ${order.fulfillment.note}`);
       }
     } else if (order.fulfillment.method === "delivery") {
-      lines.push(`Municipality: ${order.fulfillment.municipality}`);
+      lines.push(`Barangay / Area: ${order.fulfillment.municipality}`);
       lines.push(`Delivery Address: ${order.fulfillment.address}`);
       if (order.fulfillment.note) {
         lines.push(`Delivery Instructions: ${order.fulfillment.note}`);
@@ -85,16 +87,24 @@ window.Receipt = (function () {
 
     lines.push("", "ORDER DETAILS:");
     order.items.forEach((item, idx) => {
+      const unitStr =
+        item.unitPrice !== null && item.unitPrice !== undefined
+          ? window.formatPHP(item.unitPrice)
+          : "Price TBD";
+      const lineStr =
+        item.lineTotal !== null && item.lineTotal !== undefined
+          ? window.formatPHP(item.lineTotal)
+          : "Confirm via Messenger";
       lines.push(
-        `${idx + 1}. ${item.name} [${item.categoryLabel}] | Size: ${item.size} | Qty: ${
-          item.quantity
-        } x ${window.formatPHP(item.unitPrice)} = ${window.formatPHP(item.lineTotal)}`
+        `${idx + 1}. ${item.name} [${item.categoryLabel}] | Size: ${
+          item.size || "Confirm via Messenger"
+        } | Qty: ${item.quantity} x ${unitStr} = ${lineStr}`
       );
     });
 
     lines.push(
       "",
-      `Subtotal: ${window.formatPHP(order.totals.subtotal)}`,
+      `Subtotal: ${order.totals.subtotalDisplay || window.formatPHP(order.totals.subtotal)}`,
       `Delivery / Meet-up Fee: ${order.totals.feeDisplay}`,
       `Total Amount: ${order.totals.totalDisplay}`,
       "",
@@ -197,7 +207,7 @@ window.Receipt = (function () {
       fulfillmentHtml = `
         <div class="receipt-grid">
           <div><strong>Fulfillment Method:</strong><br />${escapeHtml(o.fulfillment.methodLabel)}</div>
-          <div><strong>Municipality:</strong><br />${escapeHtml(o.fulfillment.municipality)}</div>
+          <div><strong>Barangay (Bay, Laguna):</strong><br />${escapeHtml(o.fulfillment.municipality)}</div>
           <div style="grid-column:1 / -1;"><strong>Delivery Address:</strong><br />${escapeHtml(o.fulfillment.address)}</div>
         </div>
         <div class="notice-box" style="margin-top:0.9rem;">
@@ -232,7 +242,9 @@ window.Receipt = (function () {
             <div>
               <div class="eyebrow eyebrow--dark">WEAR THE CULTURE.</div>
               <h1 style="font-size:1.75rem; color:var(--white); margin-top:0.25rem;">MOUNTAIN THRIFTS</h1>
-              <div style="font-family:var(--font-mono); font-size:0.8rem; color:var(--silver); margin-top:0.2rem;">ORDER RECEIPT</div>
+              <div style="font-family:var(--font-mono); font-size:0.8rem; color:var(--silver); margin-top:0.2rem;">
+                ORDER RECEIPT &bull; OWNER / RESELLER: ${escapeHtml(window.STORE_CONFIG?.ownerReseller || "KelOnSocials969")}
+              </div>
             </div>
             <div style="text-align:right;">
               <div class="receipt-ref">${escapeHtml(o.reference)}</div>
@@ -277,10 +289,18 @@ window.Receipt = (function () {
                       <strong>${escapeHtml(item.name)}</strong><br />
                       <small style="color:var(--text-muted);">${escapeHtml(item.categoryLabel)}</small>
                     </td>
-                    <td>${escapeHtml(item.size)}</td>
+                    <td>${escapeHtml(item.size || "Confirm via Messenger")}</td>
                     <td>${item.quantity}</td>
-                    <td>${window.formatPHP(item.unitPrice)}</td>
-                    <td><strong>${window.formatPHP(item.lineTotal)}</strong></td>
+                    <td>${escapeHtml(
+                      item.unitPrice !== null && item.unitPrice !== undefined
+                        ? window.formatPHP(item.unitPrice)
+                        : "TBD"
+                    )}</td>
+                    <td><strong>${escapeHtml(
+                      item.lineTotal !== null && item.lineTotal !== undefined
+                        ? window.formatPHP(item.lineTotal)
+                        : "Confirm via Messenger"
+                    )}</strong></td>
                   </tr>
                 `
                   )
@@ -288,10 +308,12 @@ window.Receipt = (function () {
               </tbody>
             </table>
 
-            <div style="margin-top:1rem; max-width:340px; margin-left:auto; display:flex; flex-direction:column; gap:0.45rem;">
+            <div style="margin-top:1rem; max-width:360px; margin-left:auto; display:flex; flex-direction:column; gap:0.45rem;">
               <div class="summary-row">
                 <span>Subtotal</span>
-                <strong>${window.formatPHP(o.totals.subtotal)}</strong>
+                <strong style="text-align:right;">${escapeHtml(
+                  o.totals.subtotalDisplay || window.formatPHP(o.totals.subtotal)
+                )}</strong>
               </div>
               <div class="summary-row">
                 <span>Delivery / Meet-up Fee</span>
@@ -343,14 +365,6 @@ window.Receipt = (function () {
             </button>
           </div>
 
-          ${
-            !messengerReady
-              ? `<div class="notice-box notice-box--danger">
-                  <strong>Messenger URL Setup Required:</strong> The store owner has not replaced <code>YOUR_FACEBOOK_MESSENGER_LINK</code> in <code>js/config.js</code> yet. You can still copy your receipt text below or print/save it as PDF.
-                </div>`
-              : ""
-          }
-
           <details>
             <summary style="cursor:pointer; font-family:var(--font-mono); font-size:0.8rem; color:var(--sage);">
               View / Manually Copy Formatted Receipt Text
@@ -384,12 +398,13 @@ window.Receipt = (function () {
           if (feedbackEl) {
             feedbackEl.classList.remove("hidden");
             feedbackEl.innerHTML = copied
-              ? `<strong>Receipt Copied!</strong> However, the owner's Facebook Messenger link is not configured in <code>js/config.js</code> yet (<code>YOUR_FACEBOOK_MESSENGER_LINK</code>), so no broken link was opened. Please send the copied text once the Messenger link is configured.`
-              : `<strong>Setup Needed:</strong> Messenger URL is not configured in <code>js/config.js</code>. Please copy the receipt text manually from the box below.`;
+              ? `<strong>Receipt Copied!</strong> Open Mountain Thrifts on Facebook Messenger, paste your receipt text, and press <strong>SEND</strong>.`
+              : `Please copy your receipt text below and send it to Mountain Thrifts on Facebook Messenger.`;
           }
           window.UI?.showToast(
-            "Messenger URL is not configured yet. Receipt text copied.",
-            true
+            copied
+              ? "Receipt copied! Paste it into Mountain Thrifts Messenger."
+              : "Copy your receipt text below and send via Messenger."
           );
           return;
         }

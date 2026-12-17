@@ -34,6 +34,7 @@ mountain-thrifts/
         └── products/
             ├── shirts/
             ├── hoodies/
+            ├── shorts/
             └── earrings/
 ```
 
@@ -59,15 +60,15 @@ Open `js/config.js` and replace the placeholder values with your real informatio
 - **`fulfillment.pickup`**:
   - Enable/disable seller-approved pickup and `cashOnPickupEnabled`.
 
-### 2. Manage Products (`js/products.js`) & Photos (`assets/images/products/`)
+### 2. Manage Products (`js/products.js`), Slots (`js/config.js`) & Photos (`assets/images/products/`)
+Open `js/config.js` (`catalog.slotsPerCategory`) to adjust the 20-slot limit per category.
 Open `js/products.js` to edit `window.PRODUCTS`:
-- **Add a product:** Copy any `{ ... }` object, give it a unique `id` (e.g., `"shirt-005"`), and set `isSample: false`.
-- **Change price:** Edit `price: 450` (numeric Philippine Peso amount).
-- **Replace photos:** Drop your real `4:5` images into `assets/images/products/shirts/`, `hoodies/`, or `earrings/` and update `images: ["assets/images/products/..."]`.
-- **Change size/description/brand:** Edit `size`, `description`, `condition`, and `brand`.
-  - *Policy reminder:* Never represent Chrome Hearts-inspired or unbranded accessories as authentic luxury items.
-- **Mark sold or update stock:** Set `status: "sold"` and `stock: 0` when sold out; set `status: "available"` and `stock: 1` (or higher) when available.
-- **Remove a product:** Delete its `{ ... },` block from `window.PRODUCTS`.
+- **Add a product:** Copy any `{ ... }` object, assign a unique `id` (e.g., `"hoodie-001"`), set `category` (`"shirts"`, `"hoodies"`, `"shorts"`, or `"earrings"`), and set `slotNumber` (`1`–`20`).
+- **Change price:** Edit `price: 450` (numeric Philippine Peso amount, or `null` while pending).
+- **Add front & back photos:** Drop real `3:4` or `4:5` images into `assets/images/products/shirts/`, `hoodies/`, `shorts/`, or `earrings/` and list them in `images: ["...front.jpg", "...back.jpg"]` with matching `imageAlts`.
+- **Change size/description/brand/stock:** Edit `size`, `description`, `condition`, `brand`, and `stockQuantity` (leave `stockQuantity: null` if confirmed manually via Messenger).
+  - *Policy reminder:* Never represent inspired or unbranded accessories as authentic luxury items.
+- **Mark sold or Soon to Stock:** Set `availability: "sold"` and `stockQuantity: 0` when sold out; remove or set `availability: "soon_to_stock"` to show the slot as Soon to Stock.
 
 ---
 

@@ -45,7 +45,7 @@ window.Checkout = (function () {
       pickupNote: ""
     },
     payment: {
-      method: "gcash" // "gcash" | "cash_meetup" | "cash_delivery" | "cash_pickup"
+      method: "cash_delivery" // "cash_delivery" | "cash_meetup" | "cash_pickup" | "gcash"
     },
     confirmedAccurate: false,
     errors: {}
@@ -165,52 +165,84 @@ window.Checkout = (function () {
   function ensureValidPaymentSelection() {
     const valid = getAvailablePaymentMethods();
     if (!valid.some((opt) => opt.id === state.payment.method)) {
-      state.payment.method = valid[0]?.id || "gcash";
+      state.payment.method = valid[0]?.id || "cash_delivery";
     }
   }
 
   function computeTotals() {
-    const subtotal = window.Cart.getSubtotal();
+    const pricing = window.Cart.getPricingSummary();
+    const subtotal = pricing.pricedSubtotal;
+    const subtotalDisplay = pricing.subtotalDisplay;
     const cfg = window.STORE_CONFIG.fulfillment;
 
     if (state.fulfillment.method === "delivery") {
       const fee = cfg.delivery?.fee;
       if (typeof fee === "number" && !isNaN(fee)) {
+        const totalDisplay = pricing.allUnpriced
+          ? `To be confirmed via Messenger (incl. ${window.formatPHP(fee)} delivery)`
+          : pricing.hasUnpricedItems
+          ? `${window.formatPHP(subtotal + fee)} + TBD items`
+          : window.formatPHP(subtotal + fee);
         return {
           subtotal,
+          subtotalDisplay,
+          hasUnpricedItems: pricing.hasUnpricedItems,
           fee,
           feeDisplay: window.formatPHP(fee),
-          totalDisplay: window.formatPHP(subtotal + fee)
+          totalDisplay
         };
       }
       return {
         subtotal,
+        subtotalDisplay,
+        hasUnpricedItems: pricing.hasUnpricedItems,
         fee: null,
         feeDisplay: "To be confirmed by seller through Messenger",
-        totalDisplay: `${window.formatPHP(subtotal)} + delivery fee (TBD)`
+        totalDisplay: pricing.allUnpriced
+          ? "To be confirmed via Messenger (items + delivery)"
+          : `${subtotalDisplay} + delivery fee (TBD)`
       };
     }
 
     if (state.fulfillment.method === "meetup") {
       const fee = Number(cfg.meetup?.fee) || 0;
+      const totalDisplay = pricing.allUnpriced
+        ? "To be confirmed via Messenger"
+        : pricing.hasUnpricedItems
+        ? `${window.formatPHP(subtotal + fee)} + TBD items`
+        : window.formatPHP(subtotal + fee);
       return {
         subtotal,
+        subtotalDisplay,
+        hasUnpricedItems: pricing.hasUnpricedItems,
         fee,
         feeDisplay: fee === 0 ? "₱0 (Meet-up)" : window.formatPHP(fee),
-        totalDisplay: window.formatPHP(subtotal + fee)
+        totalDisplay
       };
     }
 
     const pickupFee = Number(cfg.pickup?.fee) || 0;
+    const totalDisplay = pricing.allUnpriced
+      ? "To be confirmed via Messenger"
+      : pricing.hasUnpricedItems
+      ? `${window.formatPHP(subtotal + pickupFee)} + TBD items`
+      : window.formatPHP(subtotal + pickupFee);
     return {
       subtotal,
+      subtotalDisplay,
+      hasUnpricedItems: pricing.hasUnpricedItems,
       fee: pickupFee,
       feeDisplay: pickupFee === 0 ? "₱0 (Pickup)" : window.formatPHP(pickupFee),
-      totalDisplay: window.formatPHP(subtotal + pickupFee)
+      totalDisplay
     };
   }
 
   function start() {
+    if (window.Cart.getDetailedItems().length === 0) {
+      window.UI?.showToast("Add an available product before checking out.", true);
+      window.UI?.navigateTo("shop");
+      return;
+    }
     initDefaults();
     currentStep = 1;
     state.errors = {};
@@ -345,13 +377,17 @@ window.Checkout = (function () {
         <div style="display:flex; flex-direction:column; gap:0.65rem; max-height:280px; overflow-y:auto;">
           ${items
             .map(
-              ({ product, quantity, lineTotal }) => `
+              ({ product, selectedSize, quantity, lineTotal }) => `
             <div style="display:flex; justify-content:space-between; gap:0.75rem; font-size:0.88rem; border-bottom:1px solid var(--border-light); padding-bottom:0.5rem;">
               <div>
                 <strong>${escapeHtml(product.name)}</strong><br />
-                <span style="color:var(--text-muted);">Size: ${escapeHtml(product.size)} &times; ${quantity}</span>
+                <span style="color:var(--text-muted);">Size: ${escapeHtml(
+                  selectedSize || product.size || "Confirm via Messenger"
+                )} &times; ${quantity}</span>
               </div>
-              <span style="font-family:var(--font-mono); font-weight:600;">${window.formatPHP(lineTotal)}</span>
+              <span style="font-family:var(--font-mono); font-weight:600; white-space:nowrap;">${escapeHtml(
+                lineTotal !== null ? window.formatPHP(lineTotal) : "Price TBD"
+              )}</span>
             </div>
           `
             )
@@ -359,7 +395,7 @@ window.Checkout = (function () {
         </div>
         <div class="summary-row">
           <span>Subtotal</span>
-          <strong>${window.formatPHP(totals.subtotal)}</strong>
+          <strong style="text-align:right;">${escapeHtml(totals.subtotalDisplay)}</strong>
         </div>
         <div class="summary-row">
           <span>Delivery / Meet-up</span>
@@ -390,22 +426,32 @@ window.Checkout = (function () {
         <div style="display:flex; flex-direction:column; gap:0.85rem;">
           ${items
             .map(
-              ({ product, quantity, lineTotal }) => `
+              ({ product, selectedSize, quantity, unitPrice, lineTotal }) => `
             <div class="cart-item">
               <div class="cart-item__img">
-                <img src="${product.images[0] || ""}" alt="${escapeHtml(product.name)}" />
+                <img src="${escapeHtml(product.images[0] || "")}" alt="${escapeHtml(
+                product.imageAlts?.[0] || product.name
+              )}" />
               </div>
-              <div style="display:flex; justify-content:space-between; gap:0.75rem; flex-wrap:wrap;">
+              <div style="display:flex; justify-content:space-between; gap:0.75rem; flex-wrap:wrap; align-items:flex-start;">
                 <div>
                   <strong>${escapeHtml(product.name)}</strong>
                   <div style="font-size:0.84rem; color:var(--text-muted); margin-top:0.2rem;">
-                    Category: ${escapeHtml(window.getCategoryLabel(product.category))} &bull; Size: ${escapeHtml(product.size)}
+                    Category: ${escapeHtml(
+                      window.getCategoryLabel(product.category)
+                    )} &bull; Size: ${escapeHtml(
+                selectedSize || product.size || "Confirm via Messenger"
+              )}
                   </div>
                   <div style="font-size:0.84rem; color:var(--text-muted);">
-                    Qty: ${quantity} &times; ${window.formatPHP(product.price)}
+                    Qty: ${quantity} &times; ${escapeHtml(
+                window.formatProductPrice(unitPrice)
+              )}
                   </div>
                 </div>
-                <strong style="font-family:var(--font-mono);">${window.formatPHP(lineTotal)}</strong>
+                <strong style="font-family:var(--font-mono);">${escapeHtml(
+                  lineTotal !== null ? window.formatPHP(lineTotal) : "Price TBD"
+                )}</strong>
               </div>
             </div>
           `
@@ -562,7 +608,7 @@ window.Checkout = (function () {
           </div>
           <div class="form-grid">
             <div class="form-field form-field--full">
-              <label class="form-label" for="delivery-municipality">Municipality *</label>
+              <label class="form-label" for="delivery-municipality">Barangay (Bay, Laguna) *</label>
               <select id="delivery-municipality" class="select ${state.errors.deliveryMunicipality ? "is-invalid" : ""}">
                 ${(f.delivery.deliveryMunicipalities || [])
                   .map(
@@ -577,8 +623,8 @@ window.Checkout = (function () {
               <span class="field-error">${escapeHtml(state.errors.deliveryMunicipality || "")}</span>
             </div>
             <div class="form-field form-field--full">
-              <label class="form-label" for="delivery-address">Complete Delivery Address *</label>
-              <textarea id="delivery-address" class="textarea ${state.errors.deliveryAddress ? "is-invalid" : ""}" placeholder="House/Unit No., Street, Barangay, Landmark">${escapeHtml(state.fulfillment.deliveryAddress)}</textarea>
+              <label class="form-label" for="delivery-address">Complete Delivery Address (Bay, Laguna) *</label>
+              <textarea id="delivery-address" class="textarea ${state.errors.deliveryAddress ? "is-invalid" : ""}" placeholder="House/Unit No., Street, Purok / Landmark (Bay, Laguna)">${escapeHtml(state.fulfillment.deliveryAddress)}</textarea>
               <span class="field-error">${escapeHtml(state.errors.deliveryAddress || "")}</span>
             </div>
             <div class="form-field form-field--full">
@@ -606,23 +652,35 @@ window.Checkout = (function () {
           <span class="eyebrow">Step 3 of 5</span>
           <h2 style="margin-top:0.25rem;">Select Fulfillment Method</h2>
           <p style="margin:0.35rem 0 0; color:var(--text-muted); font-size:0.9rem;">
-            Choose Local Meet-up (Bay, Los Baños, Calauan), Local Delivery, or Seller-Approved Pickup.
+            Choose Local Meet-up or Local Delivery within Bay, Laguna.
           </p>
         </div>
 
-        <div class="option-cards">
-          <button type="button" class="option-card ${state.fulfillment.method === "meetup" ? "is-selected" : ""}" data-fulfillment="meetup" ${!f.meetup?.enabled ? "disabled" : ""}>
-            <div class="option-card__title">Local Meet-up</div>
-            <div class="option-card__desc">Bay, Los Baños, Calauan public spots (schedule request).</div>
-          </button>
-          <button type="button" class="option-card ${state.fulfillment.method === "delivery" ? "is-selected" : ""}" data-fulfillment="delivery" ${!f.delivery?.enabled ? "disabled" : ""}>
-            <div class="option-card__title">Local Delivery</div>
-            <div class="option-card__desc">Ship/deliver to your address (fee configured or seller confirmed).</div>
-          </button>
-          <button type="button" class="option-card ${state.fulfillment.method === "pickup" ? "is-selected" : ""}" data-fulfillment="pickup" ${!f.pickup?.enabled ? "disabled" : ""}>
-            <div class="option-card__title">Seller-Approved Pickup</div>
-            <div class="option-card__desc">Public Bay, Laguna pickup confirmed on Messenger.</div>
-          </button>
+        <div class="option-cards" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+          ${
+            f.meetup?.enabled
+              ? `<button type="button" class="option-card ${state.fulfillment.method === "meetup" ? "is-selected" : ""}" data-fulfillment="meetup">
+                  <div class="option-card__title">Local Meet-up</div>
+                  <div class="option-card__desc">Bay, Laguna public spot (schedule confirmed via Messenger).</div>
+                </button>`
+              : ""
+          }
+          ${
+            f.delivery?.enabled
+              ? `<button type="button" class="option-card ${state.fulfillment.method === "delivery" ? "is-selected" : ""}" data-fulfillment="delivery">
+                  <div class="option-card__title">Local Delivery</div>
+                  <div class="option-card__desc">Bay, Laguna barangays only (Cash on Delivery).</div>
+                </button>`
+              : ""
+          }
+          ${
+            f.pickup?.enabled
+              ? `<button type="button" class="option-card ${state.fulfillment.method === "pickup" ? "is-selected" : ""}" data-fulfillment="pickup">
+                  <div class="option-card__title">Seller-Approved Pickup</div>
+                  <div class="option-card__desc">Public Bay, Laguna pickup confirmed on Messenger.</div>
+                </button>`
+              : ""
+          }
         </div>
 
         ${detailSection}
@@ -639,13 +697,19 @@ window.Checkout = (function () {
       const paymentOpts = getAvailablePaymentMethods();
       const gcash = cfg.gcash;
       const hasGcashDetails = Boolean(gcash.accountName && gcash.accountNumber);
+      const messengerUrl = (cfg.messengerUrl || "").trim();
+      const messengerReady = Boolean(
+        messengerUrl &&
+          messengerUrl !== "YOUR_FACEBOOK_MESSENGER_LINK" &&
+          /^https?:\/\//i.test(messengerUrl)
+      );
 
       return `
         <div>
           <span class="eyebrow">Step 4 of 5</span>
           <h2 style="margin-top:0.25rem;">Payment Method</h2>
           <p style="margin:0.35rem 0 0; color:var(--text-muted); font-size:0.9rem;">
-            Available options adjust automatically for ${escapeHtml(state.fulfillment.method.toUpperCase())}. We never ask for GCash PIN, OTP, or passwords.
+            Website checkout serves Cash payment only for ${escapeHtml(state.fulfillment.method.toUpperCase())}. Want to pay via GCash? You can request GCash directly on Messenger.
           </p>
         </div>
 
@@ -663,7 +727,7 @@ window.Checkout = (function () {
         </div>
 
         ${
-          state.payment.method === "gcash"
+          state.payment.method === "gcash" && gcash.enabled
             ? `
           <div class="gcash-box">
             <img src="${escapeHtml(gcash.qrImage)}" alt="Mountain Thrifts GCash QR Code" class="gcash-qr" />
@@ -691,10 +755,20 @@ window.Checkout = (function () {
             <strong>Cash Payment Instructions:</strong><br />
             ${
               state.payment.method === "cash_meetup"
-                ? "Bring exact amount if possible when meeting Mountain Thrifts at the seller-confirmed meet-up point."
+                ? "Prepare exact cash when meeting Mountain Thrifts at the seller-confirmed meet-up point."
                 : state.payment.method === "cash_delivery"
-                ? "Pay cash directly upon delivery once the rider/courier arrives."
+                ? "Pay in cash directly upon delivery (Cash on Delivery) once the rider or courier arrives."
                 : "Pay in cash upon picking up your items at the seller-confirmed pickup time."
+            }
+          </div>
+
+          <div class="notice-box" id="gcash-messenger-notice" style="background:var(--white); border-color:var(--border-light);">
+            <strong>Prefer to pay via GCash?</strong><br />
+            <span>GCash payments are handled directly through our Facebook Messenger chat. Complete your order receipt in the next step, then message us on Messenger to request our GCash details.</span>
+            ${
+              messengerReady
+                ? `<div style="margin-top:0.65rem;"><a href="${escapeHtml(messengerUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn--outline btn--sm">Message Us on Messenger for GCash</a></div>`
+                : ""
             }
           </div>
         `
@@ -811,6 +885,7 @@ window.Checkout = (function () {
     document.querySelectorAll("[data-fulfillment]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.fulfillment.method = btn.getAttribute("data-fulfillment");
+        state.errors = {};
         ensureValidPaymentSelection();
         render();
       });
@@ -908,7 +983,7 @@ window.Checkout = (function () {
     }
 
     const signature = JSON.stringify({
-      items: detailedItems.map((d) => [d.product.id, d.quantity]),
+      items: detailedItems.map((d) => [d.product.id, d.selectedSize, d.quantity]),
       mobile: state.customer.mobile.trim(),
       method: state.fulfillment.method,
       pay: state.payment.method
@@ -990,17 +1065,17 @@ window.Checkout = (function () {
         notes: state.customer.notes.trim()
       },
       fulfillment: fulfillmentPayload,
-      items: detailedItems.map(({ product, quantity, lineTotal }) => ({
+      items: detailedItems.map(({ product, selectedSize, quantity, unitPrice, lineTotal }) => ({
         id: product.id,
         name: product.name,
         categoryLabel: window.getCategoryLabel(product.category),
-        size: product.size,
+        size: selectedSize || product.size || "Confirm via Messenger",
         quantity,
-        unitPrice: product.price,
+        unitPrice,
         lineTotal
       })),
       totals,
-      payment: paymentMap[state.payment.method] || paymentMap.gcash
+      payment: paymentMap[state.payment.method] || paymentMap.cash_delivery
     };
 
     lastSubmittedSignature = signature;

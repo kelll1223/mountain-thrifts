@@ -15,6 +15,7 @@
 window.STORE_CONFIG = {
   businessName: "MOUNTAIN THRIFTS",
   slogan: "WEAR THE CULTURE.",
+  ownerReseller: "KelOnSocials969",
   currencySymbol: "₱",
   operatingBase: "Bay, Laguna, Philippines",
 
@@ -29,25 +30,67 @@ window.STORE_CONFIG = {
   contactPhone: "", // Optional: "09XX XXX XXXX"
 
   // --------------------------------------------------------------------------
+  // 1B. CATALOG & 20-SLOT DISPLAY CONFIGURATION
+  // --------------------------------------------------------------------------
+  catalog: {
+    slotsPerCategory: 20, // Change this single value to resize all categories (e.g. 20 -> 30)
+    defaultMaxOrderQty: 5, // Safe UI quantity cap when exact stockQuantity is null (seller-confirmed via Messenger)
+    categories: [
+      {
+        id: "shirts",
+        name: "T-Shirts",
+        tagline: "Graphic & Streetwear Tees",
+        description: "Curated streetwear and vintage graphic tees available for guest checkout.",
+        image: "assets/images/categories/cat-shirts.svg",
+        slots: 20
+      },
+      {
+        id: "hoodies",
+        name: "Hoodies",
+        tagline: "Heavyweight & Pullover Drops",
+        description: "Upcoming heavyweight pullover and zip-up hoodies. Restocking soon.",
+        image: "assets/images/categories/cat-hoodies.svg",
+        slots: 20
+      },
+      {
+        id: "shorts",
+        name: "Shorts",
+        tagline: "Streetwear & Mesh Shorts",
+        description: "Curated streetwear and basketball mesh shorts in 24-36 waistline freesize.",
+        image: "assets/images/categories/cat-shorts.svg",
+        slots: 20
+      },
+      {
+        id: "earrings",
+        name: "Earrings",
+        tagline: "Silver & Alternative Accents",
+        description: "Upcoming silver-tone and alternative gothic accessories. Restocking soon.",
+        image: "assets/images/categories/cat-earrings.svg",
+        slots: 20
+      }
+    ]
+  },
+
+  // --------------------------------------------------------------------------
   // 2. STOREFRONT COPY (EDITABLE)
   // --------------------------------------------------------------------------
   aboutSummary:
     "Mountain Thrifts is an independent online streetwear, vintage thrift, and fashion accessory storefront operating around Bay, Laguna. Every piece is curated for Filipino streetwear enthusiasts, thrift shoppers, and accessory collectors.",
-  aboutNote:
-    "[Owner Note: You can customize this introduction anytime in js/config.js without touching the HTML layout.]",
+  // Optional owner announcement shown on the About page when non-empty.
+  aboutNote: "",
 
   // --------------------------------------------------------------------------
   // 3. PAYMENT CONFIGURATION
   // --------------------------------------------------------------------------
   gcash: {
-    enabled: true,
+    enabled: false,
     // Leave blank until you enter your official GCash recipient name & number.
     accountName: "",
     accountNumber: "",
     // Upload your real GCash QR image to assets/images/payment/ and update the path below:
     qrImage: "assets/images/payment/gcash-qr-placeholder.svg",
     instructions:
-      "Please send your payment to the official GCash account shown below. Include your order reference when sending payment. Send your payment receipt or screenshot through Messenger for verification."
+      "GCash payments are arranged directly through Mountain Thrifts on Facebook Messenger after submitting your order."
   },
 
   // --------------------------------------------------------------------------
@@ -69,10 +112,10 @@ window.STORE_CONFIG = {
           locations: [
             {
               id: "bay-point-1",
-              name: "Bay Public Meet-up Point (Configurable)",
+              name: "Bay, Laguna Public Meet-up Point",
               exactLocation:
-                "[Owner to set exact public, well-lit landmark in Bay, Laguna — confirmed via Messenger]",
-              availableDays: ["Monday", "Wednesday", "Friday", "Saturday"],
+                "Public, well-lit landmark in Bay, Laguna — exact spot confirmed via Messenger",
+              availableDays: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
               timeSlots: [
                 "10:00 AM - 12:00 PM",
                 "2:00 PM - 4:00 PM",
@@ -81,109 +124,98 @@ window.STORE_CONFIG = {
               instructions:
                 "Please wait for seller confirmation on Messenger before heading to the meet-up point.",
               available: true
-            },
-            {
-              id: "bay-point-2",
-              name: "Bay Secondary Meet-up Point (Unavailable Example)",
-              exactLocation:
-                "[Disabled sample slot — enable or replace in js/config.js]",
-              availableDays: ["Sunday"],
-              timeSlots: ["1:00 PM - 3:00 PM"],
-              instructions:
-                "Currently unavailable. Please select another public meet-up location.",
-              available: false
-            }
-          ]
-        },
-        {
-          id: "los-banos-laguna",
-          name: "Los Baños, Laguna",
-          enabled: true,
-          locations: [
-            {
-              id: "lb-point-1",
-              name: "Los Baños Public Meet-up Point (Configurable)",
-              exactLocation:
-                "[Owner to set exact public, well-lit landmark in Los Baños, Laguna — confirmed via Messenger]",
-              availableDays: ["Tuesday", "Thursday", "Saturday"],
-              timeSlots: [
-                "11:00 AM - 1:00 PM",
-                "3:00 PM - 5:00 PM"
-              ],
-              instructions:
-                "Meet-up timing depends on seller schedule confirmation via Messenger.",
-              available: true
-            }
-          ]
-        },
-        {
-          id: "calauan-laguna",
-          name: "Calauan, Laguna",
-          enabled: true,
-          locations: [
-            {
-              id: "calauan-point-1",
-              name: "Calauan Public Meet-up Point (Configurable)",
-              exactLocation:
-                "[Owner to set exact public, well-lit landmark in Calauan, Laguna — confirmed via Messenger]",
-              availableDays: ["Wednesday", "Saturday", "Sunday"],
-              timeSlots: [
-                "10:00 AM - 12:00 PM",
-                "3:00 PM - 5:00 PM"
-              ],
-              instructions:
-                "Please confirm availability with the seller on Messenger prior to your requested date.",
-              available: true
-            }
-          ]
-        },
-        {
-          id: "other-laguna",
-          name: "Other Laguna Area (Configurable)",
-          enabled: false, // Set to true after adding locations below
-          locations: [
-            {
-              id: "other-point-1",
-              name: "Custom Laguna Meet-up Point",
-              exactLocation: "[Add municipality and public meeting place in js/config.js]",
-              availableDays: ["Saturday"],
-              timeSlots: ["1:00 PM - 3:00 PM"],
-              instructions: "Subject to seller approval via Messenger.",
-              available: false
             }
           ]
         }
       ]
     },
 
-    // OPTION B: LOCAL DELIVERY
+    // OPTION B: LOCAL DELIVERY (BAY, LAGUNA BARANGAYS ONLY)
     delivery: {
       enabled: true,
       // Set a number (e.g. 80) if you have a fixed delivery fee, or keep null
       // so customers see "To be confirmed by seller through Messenger".
       fee: null,
-      cashOnDeliveryEnabled: false, // Only set true if you officially offer COD
+      cashOnDeliveryEnabled: true, // Cash on Delivery enabled for website checkout
       deliveryMunicipalities: [
-        "Bay, Laguna",
-        "Los Baños, Laguna",
-        "Calauan, Laguna",
-        "Victoria, Laguna",
-        "Calamba, Laguna",
-        "Other Laguna / Nearby Area (Confirm via Messenger)"
+        "Bitin, Bay, Laguna",
+        "Calo, Bay, Laguna",
+        "Dila, Bay, Laguna",
+        "Maitim, Bay, Laguna",
+        "Masaya, Bay, Laguna",
+        "Paciano Rizal, Bay, Laguna",
+        "Puypuy, Bay, Laguna",
+        "San Agustin (Poblacion), Bay, Laguna",
+        "San Antonio, Bay, Laguna",
+        "San Isidro, Bay, Laguna",
+        "San Nicolas (Poblacion), Bay, Laguna",
+        "Santa Cruz, Bay, Laguna",
+        "Santo Domingo, Bay, Laguna",
+        "Tagumpay, Bay, Laguna",
+        "Tranca, Bay, Laguna"
       ],
       instructions:
-        "Delivery arrangement and exact courier or rider fee will be confirmed by Mountain Thrifts through Messenger before dispatch."
+        "Local delivery serves Bay, Laguna barangays only. Delivery schedule and exact rider fee (if applicable) will be confirmed by Mountain Thrifts through Messenger before dispatch."
     },
 
-    // OPTION C: SELLER-APPROVED PICKUP
+    // OPTION C: SELLER-APPROVED PICKUP (DISABLED — MEET-UP & DELIVERY ONLY)
     pickup: {
-      enabled: true,
+      enabled: false,
       fee: 0,
-      cashOnPickupEnabled: true,
-      pickupPointNote:
-        "Public Bay, Laguna pickup spot and exact schedule are shared by the seller directly through Messenger after order review (private home address is never posted publicly).",
-      instructions:
-        "Wait for Mountain Thrifts to confirm your pickup time via Messenger before arriving."
+      cashOnPickupEnabled: false,
+      pickupPointNote: "",
+      instructions: ""
     }
+  },
+
+  // --------------------------------------------------------------------------
+  // 5. OWNER ADMIN ACCESS (CLIENT-SIDE PREVIEW & EXPORT TOOL)
+  // --------------------------------------------------------------------------
+  admin: {
+    enabled: true,
+    username: "kelonadmin",
+    passcode: "kelsmountain2026" // Change this passcode in js/config.js before going live
   }
 };
+
+window.ADMIN_CONFIG_STORAGE_KEY = "mountain_thrifts_admin_config_v1";
+window.DEFAULT_STORE_CONFIG = JSON.parse(JSON.stringify(window.STORE_CONFIG));
+
+window.loadActiveStoreConfig = function () {
+  const base = JSON.parse(JSON.stringify(window.DEFAULT_STORE_CONFIG));
+  try {
+    const raw = localStorage.getItem(window.ADMIN_CONFIG_STORAGE_KEY);
+    if (raw) {
+      const override = JSON.parse(raw);
+      if (override && typeof override === "object") {
+        if (typeof override.messengerUrl === "string") base.messengerUrl = override.messengerUrl;
+        if (typeof override.instagramUrl === "string") base.instagramUrl = override.instagramUrl;
+        if (typeof override.contactEmail === "string") base.contactEmail = override.contactEmail;
+        if (typeof override.contactPhone === "string") base.contactPhone = override.contactPhone;
+        if (typeof override.aboutNote === "string") base.aboutNote = override.aboutNote;
+        if (override.gcash && typeof override.gcash === "object") {
+          base.gcash = { ...base.gcash, ...override.gcash };
+        }
+        if (override.catalog && typeof override.catalog === "object") {
+          const slots = Number(override.catalog.slotsPerCategory);
+          if (Number.isFinite(slots) && slots > 0) {
+            base.catalog.slotsPerCategory = Math.floor(slots);
+            base.catalog.categories = (base.catalog.categories || []).map((c) => ({
+              ...c,
+              slots: Math.floor(slots)
+            }));
+          }
+        }
+        if (override.admin && typeof override.admin === "object") {
+          base.admin = { ...base.admin, ...override.admin };
+        }
+      }
+    }
+  } catch (err) {
+    console.warn("Unable to load local admin config override:", err);
+  }
+  window.STORE_CONFIG = base;
+  return base;
+};
+
+window.loadActiveStoreConfig();
