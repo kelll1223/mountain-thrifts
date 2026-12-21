@@ -63,8 +63,6 @@ window.UI = (function () {
       window.Receipt.render();
     } else if (viewName === "shop") {
       renderShopGrid();
-    } else if (viewName === "admin") {
-      window.Admin?.render();
     }
 
     closeMobileNav();
@@ -1145,12 +1143,51 @@ window.UI = (function () {
     setTee(0);
   }
 
+  function renderSyncBanner() {
+    const el = document.getElementById("catalog-sync-banner");
+    if (!el) return;
+    const st = window.CATALOG_STATE || {};
+    if (st.loading) {
+      el.className = "notice-box";
+      el.innerHTML = `<strong>Syncing catalog...</strong> Loading latest inventory from Mountain Thrifts database.`;
+      return;
+    }
+    if (st.error) {
+      el.className = "notice-box notice-box--danger";
+      el.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+          <span><strong>Catalog Sync Issue:</strong> ${escapeHtml(st.error)}</span>
+          <button type="button" class="btn btn--outline btn--sm" id="retry-catalog-sync-btn">Retry</button>
+        </div>
+      `;
+      document.getElementById("retry-catalog-sync-btn")?.addEventListener("click", () => {
+        runSupabaseSync();
+      });
+      return;
+    }
+    el.className = "hidden";
+    el.innerHTML = "";
+  }
+
+  let syncInFlight = false;
+  async function runSupabaseSync() {
+    if (syncInFlight || !window.SupabaseClient?.isConfigured()) return;
+    syncInFlight = true;
+    renderSyncBanner();
+    await window.syncCatalogFromSupabase();
+    syncInFlight = false;
+    window.Cart?.init();
+    refreshAllViews();
+    renderSyncBanner();
+  }
+
   function refreshAllViews() {
     renderHomeGrids();
     renderShopGrid();
     renderAboutAndContact();
     initHero3DTee();
     window.Cart?.render();
+    renderSyncBanner();
   }
 
   function init() {
@@ -1161,8 +1198,17 @@ window.UI = (function () {
     refreshAllViews();
     bindGlobalEvents();
 
-    if (window.location.hash === "#admin") {
-      navigateTo("admin");
+    if (window.SupabaseClient?.isConfigured()) {
+      runSupabaseSync();
+      window.SupabaseProducts?.subscribeToRealtime({
+        onProductsChange: () => runSupabaseSync(),
+        onSettingsChange: () => runSupabaseSync()
+      });
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+          runSupabaseSync();
+        }
+      });
     }
   }
 

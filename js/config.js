@@ -169,53 +169,25 @@ window.STORE_CONFIG = {
   },
 
   // --------------------------------------------------------------------------
-  // 5. OWNER ADMIN ACCESS (CLIENT-SIDE PREVIEW & EXPORT TOOL)
+  // 5. SUPABASE CONNECTION (PUBLIC BROWSER CONFIG ONLY)
   // --------------------------------------------------------------------------
-  admin: {
-    enabled: true,
-    username: "kelonadmin",
-    passcode: "kelsmountain2026" // Change this passcode in js/config.js before going live
+  // Paste your Supabase Project URL and Publishable key (`sb_publishable_...`
+  // or legacy `anon` public key) here. NEVER put a `service_role` or
+  // `sb_secret_` key in this file.
+  supabase: {
+    url: "https://hatguthszwtyuckvvdcv.supabase.co",
+    publishableKey: "sb_publishable_eWH2-BFI_5PD6qdCZ_LiyA_mgQQyVdb",
+    storageBucket: "product-images"
   }
 };
 
+// Kept strictly as constants for the one-time localStorage → Supabase migration utility in admin.html
 window.ADMIN_CONFIG_STORAGE_KEY = "mountain_thrifts_admin_config_v1";
 window.DEFAULT_STORE_CONFIG = JSON.parse(JSON.stringify(window.STORE_CONFIG));
 
 window.loadActiveStoreConfig = function () {
-  const base = JSON.parse(JSON.stringify(window.DEFAULT_STORE_CONFIG));
-  try {
-    const raw = localStorage.getItem(window.ADMIN_CONFIG_STORAGE_KEY);
-    if (raw) {
-      const override = JSON.parse(raw);
-      if (override && typeof override === "object") {
-        if (typeof override.messengerUrl === "string") base.messengerUrl = override.messengerUrl;
-        if (typeof override.instagramUrl === "string") base.instagramUrl = override.instagramUrl;
-        if (typeof override.contactEmail === "string") base.contactEmail = override.contactEmail;
-        if (typeof override.contactPhone === "string") base.contactPhone = override.contactPhone;
-        if (typeof override.aboutNote === "string") base.aboutNote = override.aboutNote;
-        if (override.gcash && typeof override.gcash === "object") {
-          base.gcash = { ...base.gcash, ...override.gcash };
-        }
-        if (override.catalog && typeof override.catalog === "object") {
-          const slots = Number(override.catalog.slotsPerCategory);
-          if (Number.isFinite(slots) && slots > 0) {
-            base.catalog.slotsPerCategory = Math.floor(slots);
-            base.catalog.categories = (base.catalog.categories || []).map((c) => ({
-              ...c,
-              slots: Math.floor(slots)
-            }));
-          }
-        }
-        if (override.admin && typeof override.admin === "object") {
-          base.admin = { ...base.admin, ...override.admin };
-        }
-      }
-    }
-  } catch (err) {
-    console.warn("Unable to load local admin config override:", err);
-  }
-  window.STORE_CONFIG = base;
-  return base;
+  window.STORE_CONFIG = JSON.parse(JSON.stringify(window.DEFAULT_STORE_CONFIG));
+  return window.STORE_CONFIG;
 };
 
 window.loadActiveStoreConfig();

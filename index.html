@@ -423,6 +423,7 @@
             </div>
 
             <div class="shop-category-banner" id="shop-category-banner"></div>
+            <div id="catalog-sync-banner" class="hidden" style="margin-bottom: 1rem;"></div>
 
             <div class="shop-results-bar">
               <span id="shop-results-count">Showing 0 items</span>
@@ -529,15 +530,6 @@
           </div>
         </div>
       </section>
-
-      <!-- ==================== VIEW: ADMIN ==================== -->
-      <section id="view-admin" class="page-view hidden">
-        <div class="section">
-          <div class="container">
-            <div id="admin-root"></div>
-          </div>
-        </div>
-      </section>
     </main>
 
     <!-- Footer -->
@@ -565,7 +557,6 @@
               <a href="#shop-earrings" data-category-jump="earrings">Earrings</a>
               <a href="#about" data-nav="about">About Us</a>
               <a href="#contact" data-nav="contact">Contact &amp; Messenger</a>
-              <a href="#admin" data-nav="admin">Owner Admin</a>
             </div>
           </div>
           <div>
@@ -627,13 +618,15 @@
     <!-- Toast Notification Region -->
     <div id="toast-region" class="toast-region no-print" aria-live="polite"></div>
 
-    <!-- Modular Vanilla JS -->
+    <!-- Modular Vanilla JS + Official Supabase JS v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <script src="js/config.js"></script>
-    <script src="js/products.js?v=2"></script>
+    <script src="js/supabase-client.js"></script>
+    <script src="js/supabase-products.js"></script>
+    <script src="js/products.js?v=3"></script>
     <script src="js/cart.js"></script>
     <script src="js/receipt.js"></script>
     <script src="js/checkout.js"></script>
-    <script src="js/admin.js"></script>
     <script src="js/script.js"></script>
   </body>
 </html>

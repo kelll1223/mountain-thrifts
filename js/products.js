@@ -612,26 +612,67 @@ window.DEFAULT_PRODUCTS = [
   // --------------------------------------------------------------------------
 ];
 
+window.CATALOG_STATE = {
+  source: "default", // "default" | "supabase"
+  loading: false,
+  error: null,
+  lastSyncedAt: null
+};
+
 /**
- * Load active products from localStorage Admin preview if present,
- * otherwise fall back to window.DEFAULT_PRODUCTS.
+ * Assign the active catalog products array in memory.
+ */
+window.setCatalogProducts = function (list, source = "supabase") {
+  window.PRODUCTS = Array.isArray(list) ? list : [];
+  window.CATALOG_STATE.source = source;
+  window.CATALOG_STATE.error = null;
+  window.CATALOG_STATE.lastSyncedAt = new Date().toISOString();
+  return window.PRODUCTS;
+};
+
+/**
+ * Load initial products from DEFAULT_PRODUCTS.
+ * Production storefronts overwrite this authoritatively from Supabase via syncCatalogFromSupabase().
+ * localStorage overrides are NOT auto-loaded as live inventory; migrate them in /admin.html.
  */
 window.loadActiveProducts = function () {
-  const cloneDefault = () => JSON.parse(JSON.stringify(window.DEFAULT_PRODUCTS || []));
-  try {
-    const raw = localStorage.getItem(window.ADMIN_PRODUCTS_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) {
-        window.PRODUCTS = parsed;
-        return window.PRODUCTS;
-      }
-    }
-  } catch (err) {
-    console.warn("Unable to read admin product overrides from localStorage:", err);
-  }
-  window.PRODUCTS = cloneDefault();
+  window.PRODUCTS = JSON.parse(JSON.stringify(window.DEFAULT_PRODUCTS || []));
+  window.CATALOG_STATE.source = "default";
   return window.PRODUCTS;
+};
+
+/**
+ * Fetch published products and public store_settings from Supabase when configured.
+ */
+window.syncCatalogFromSupabase = async function () {
+  if (!window.SupabaseClient?.isConfigured() || !window.SupabaseProducts) {
+    window.CATALOG_STATE.source = "default";
+    window.CATALOG_STATE.loading = false;
+    window.CATALOG_STATE.error = null;
+    return { ok: true, source: "default" };
+  }
+
+  window.CATALOG_STATE.loading = true;
+  window.CATALOG_STATE.error = null;
+
+  try {
+    const [products, settings] = await Promise.all([
+      window.SupabaseProducts.fetchPublishedProducts(),
+      window.SupabaseProducts.fetchStoreSettings().catch(() => null)
+    ]);
+
+    if (settings) {
+      window.SupabaseProducts.applyStoreSettingsToConfig(settings);
+    }
+    window.setCatalogProducts(products, "supabase");
+    window.CATALOG_STATE.loading = false;
+    return { ok: true, source: "supabase", count: products.length };
+  } catch (err) {
+    const message = err?.message || "Unable to connect to catalog database.";
+    window.CATALOG_STATE.loading = false;
+    window.CATALOG_STATE.error = message;
+    return { ok: false, source: window.CATALOG_STATE.source, error: message };
+  }
 };
 
 window.loadActiveProducts();
@@ -822,6 +863,8 @@ window.normalizeProduct = function (raw) {
     description: String(raw.description || "").trim(),
     featured: Boolean(raw.featured),
     newArrival: Boolean(raw.newArrival),
+    isPublished: raw.isPublished !== undefined ? Boolean(raw.isPublished) : raw.is_published !== false,
+    updatedAt: raw.updatedAt || raw.updated_at || null,
     isSlotPlaceholder: Boolean(raw.isSlotPlaceholder)
   };
 };
@@ -881,7 +924,7 @@ window.getCategorySlots = function (categoryId) {
 
   const realItems = (window.PRODUCTS || [])
     .map(window.normalizeProduct)
-    .filter((p) => p && p.category === categoryId);
+    .filter((p) => p && p.category === categoryId && p.isPublished !== false);
 
   const unplaced = [];
   realItems.forEach((item) => {
