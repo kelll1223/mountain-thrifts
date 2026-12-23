@@ -8,10 +8,13 @@
 
 (function () {
   const PRESET_SIZES = [
+    "S",
+    "M",
+    "L",
+    "XL",
     "Small",
     "Medium",
     "Large",
-    "XL",
     "Freesize (24-36 Waistline)",
     "One Size"
   ];
@@ -28,9 +31,13 @@
     user: null,
     role: null,
     authError: "",
-    section: "overview", // overview | inventory | add | edit | categories | photos | settings | slots | account
+    section: "overview", // overview | orders | inventory | add | edit | categories | photos | settings | slots | account
     sidebarOpen: false,
     products: [],
+    orders: [],
+    orderSearch: "",
+    orderStatusFilter: "all",
+    selectedOrderId: null,
     settingsRow: null,
     invSearch: "",
     invCategory: "all",
@@ -150,11 +157,13 @@
     state.loadingData = true;
     render();
     try {
-      const [products, settings] = await Promise.all([
+      const [products, settings, orders] = await Promise.all([
         window.SupabaseProducts.fetchAllProductsAdmin(),
-        window.SupabaseProducts.fetchStoreSettings()
+        window.SupabaseProducts.fetchStoreSettings(),
+        window.SupabaseProducts.fetchAllOrdersAdmin().catch(() => [])
       ]);
       state.products = products;
+      state.orders = Array.isArray(orders) ? orders : [];
       state.settingsRow = settings;
       if (settings) {
         window.SupabaseProducts.applyStoreSettingsToConfig(settings);
@@ -334,9 +343,9 @@
           <small style="color:var(--text-muted);">Across ${st.totalSlots} total slots</small>
         </div>
         <div class="admin-kpi-card">
-          <span class="spec-item__label">Database Status</span>
-          <span class="admin-badge-live" style="width:fit-content; margin-top:0.3rem;">Supabase Live</span>
-          <small style="color:var(--text-muted);">Realtime sync enabled</small>
+          <span class="spec-item__label">Orders Pending</span>
+          <span class="admin-kpi-value" style="color:var(--rust);">${state.orders.filter((o) => o.order_status === "pending_confirmation").length}</span>
+          <small style="color:var(--text-muted);">${state.orders.length} total order(s) saved</small>
         </div>
       </div>
 
@@ -355,7 +364,8 @@
         <span class="eyebrow">Quick Actions</span>
         <h2 style="margin:0.25rem 0 0.9rem;">Manage Storefront</h2>
         <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
-          <button type="button" class="btn btn--primary btn--sm" data-goto-section="add">+ Add Product</button>
+          <button type="button" class="btn btn--primary btn--sm" data-goto-section="orders">Manage Orders (${state.orders.length})</button>
+          <button type="button" class="btn btn--outline btn--sm" data-goto-section="add">+ Add Product</button>
           <button type="button" class="btn btn--outline btn--sm" data-goto-section="inventory">View Inventory (${state.products.length})</button>
           <button type="button" class="btn btn--outline btn--sm" data-goto-section="slots">20-Slot Board</button>
           <button type="button" class="btn btn--outline btn--sm" data-goto-section="photos">Product Photos</button>
@@ -722,18 +732,8 @@
             <input id="st-business" class="input" type="text" value="${escapeHtml(cfg.businessName)}" required />
           </div>
           <div class="form-field">
-            <label class="form-label" for="st-owner">Owner / Reseller</label>
-            <input id="st-owner" class="input" type="text" value="${escapeHtml(cfg.ownerReseller || "")}" />
-          </div>
-          <div class="form-field form-field--full">
-            <label class="form-label" for="st-messenger">Facebook Messenger URL</label>
-            <input id="st-messenger" class="input" type="url" placeholder="https://m.me/yourpageusername" value="${escapeHtml(
-              cfg.messengerUrl === "YOUR_FACEBOOK_MESSENGER_LINK" ? "" : cfg.messengerUrl || ""
-            )}" />
-          </div>
-          <div class="form-field">
-            <label class="form-label" for="st-instagram">Instagram URL</label>
-            <input id="st-instagram" class="input" type="text" value="${escapeHtml(cfg.instagramUrl || "")}" />
+            <label class="form-label" for="st-owner">Store Owner Name (Plain Text)</label>
+            <input id="st-owner" class="input" type="text" value="${escapeHtml(cfg.storeOwnerName || cfg.ownerReseller || "")}" />
           </div>
           <div class="form-field">
             <label class="form-label" for="st-slots">Display Slots Per Category</label>
@@ -766,7 +766,7 @@
           <div class="form-field form-field--full">
             <label class="admin-check-pill">
               <input id="st-gcash-enabled" type="checkbox" ${cfg.gcash?.enabled ? "checked" : ""} />
-              <span>Enable on-site GCash option at checkout (leave OFF for Cash-only + GCash via Messenger)</span>
+              <span>Enable on-site GCash option at checkout (requires official account details)</span>
             </label>
           </div>
           <div class="form-field form-field--full">
@@ -881,9 +881,202 @@
     `;
   }
 
+  function renderOrders() {
+    const q = state.orderSearch.trim().toLowerCase();
+    const list = (state.orders || []).filter((o) => {
+      if (state.orderStatusFilter !== "all" && o.order_status !== state.orderStatusFilter) {
+        return false;
+      }
+      if (q) {
+        return [
+          o.order_number,
+          o.customer_name,
+          o.customer_email,
+          o.customer_phone,
+          o.delivery_barangay,
+          o.meetup_location
+        ]
+          .join(" ")
+          .toLowerCase()
+          .includes(q);
+      }
+      return true;
+    });
+
+    const selected = state.selectedOrderId
+      ? state.orders.find((o) => o.id === state.selectedOrderId)
+      : null;
+
+    const detailHtml = selected ? renderOrderDetail(selected) : "";
+
+    return `
+      <div class="shop-toolbar" style="margin-bottom:0;">
+        <div class="shop-controls-row">
+          <input id="adm-order-search" type="search" class="input" placeholder="Search ref, name, email, phone..." value="${escapeHtml(state.orderSearch)}" />
+          <select id="adm-order-status-filter" class="select">
+            <option value="all" ${state.orderStatusFilter === "all" ? "selected" : ""}>All Order Statuses</option>
+            <option value="pending_confirmation" ${state.orderStatusFilter === "pending_confirmation" ? "selected" : ""}>Pending Confirmation</option>
+            <option value="confirmed" ${state.orderStatusFilter === "confirmed" ? "selected" : ""}>Confirmed</option>
+            <option value="completed" ${state.orderStatusFilter === "completed" ? "selected" : ""}>Completed</option>
+            <option value="cancelled" ${state.orderStatusFilter === "cancelled" ? "selected" : ""}>Cancelled</option>
+          </select>
+        </div>
+      </div>
+
+      ${detailHtml}
+
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Order Ref</th>
+              <th>Customer</th>
+              <th>Fulfillment</th>
+              <th>Subtotal</th>
+              <th>Delivery Fee</th>
+              <th>Total</th>
+              <th>Order / Payment</th>
+              <th>Date</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${
+              list.length === 0
+                ? `<tr><td colspan="9" style="text-align:center; padding:2rem; color:var(--text-muted);">No matching orders found yet.</td></tr>`
+                : list
+                    .map((o) => {
+                      const feeHtml = o.delivery_fee_pending
+                        ? `<span class="admin-order-status admin-order-status--fee-pending">Pending Confirmation</span>`
+                        : o.delivery_fee === null || Number(o.delivery_fee) === 0
+                        ? `₱0.00`
+                        : window.formatPHP(Number(o.delivery_fee));
+                      const totalHtml = o.delivery_fee_pending
+                        ? `<span>${window.formatPHP(Number(o.subtotal) || 0)}</span><br /><small style="color:var(--rust);">Provisional</small>`
+                        : `<strong>${window.formatPHP(Number(o.total) || 0)}</strong>`;
+                      const fulLabel =
+                        o.fulfillment_method === "delivery"
+                          ? `Delivery<br /><small style="color:var(--text-muted);">${escapeHtml(o.delivery_barangay || "Bay, Laguna")}</small>`
+                          : `Meet-up<br /><small style="color:var(--text-muted);">${escapeHtml(o.meetup_location || "Bay, Laguna")}</small>`;
+                      return `
+                        <tr>
+                          <td style="font-family:var(--font-mono); font-weight:700;">${escapeHtml(o.order_number)}</td>
+                          <td>
+                            <strong>${escapeHtml(o.customer_name)}</strong><br />
+                            <small style="color:var(--text-muted);">${escapeHtml(o.customer_phone)}</small>
+                          </td>
+                          <td>${fulLabel}</td>
+                          <td style="font-family:var(--font-mono);">${window.formatPHP(Number(o.subtotal) || 0)}</td>
+                          <td>${feeHtml}</td>
+                          <td style="font-family:var(--font-mono);">${totalHtml}</td>
+                          <td>
+                            <span class="admin-order-status admin-order-status--${escapeHtml(o.order_status)}">${escapeHtml(String(o.order_status).replace(/_/g, " "))}</span><br />
+                            <span class="admin-order-status admin-order-status--${escapeHtml(o.payment_status)}" style="margin-top:0.25rem;">${escapeHtml(String(o.payment_status).replace(/_/g, " "))}</span>
+                          </td>
+                          <td style="font-size:0.78rem; color:var(--text-muted);">${formatDate(o.created_at)}</td>
+                          <td>
+                            <button type="button" class="btn btn--outline btn--sm" data-adm-open-order="${escapeHtml(o.id)}">Manage</button>
+                          </td>
+                        </tr>
+                      `;
+                    })
+                    .join("")
+            }
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function renderOrderDetail(order) {
+    const items = Array.isArray(order.order_items) ? order.order_items : [];
+    return `
+      <div class="admin-order-detail">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap;">
+          <div>
+            <span class="eyebrow">Order Detail</span>
+            <h2 style="font-size:1.3rem; margin-top:0.2rem; font-family:var(--font-mono);">${escapeHtml(order.order_number)}</h2>
+            <small style="color:var(--text-muted);">Submitted ${formatDate(order.created_at)} &bull; Payment: ${escapeHtml(String(order.payment_method || "").replace(/_/g, " ").toUpperCase())}</small>
+          </div>
+          <button type="button" class="btn btn--outline btn--sm" id="adm-close-order-btn">Close Detail</button>
+        </div>
+
+        <div class="spec-list">
+          <div>
+            <span class="spec-item__label">Customer</span>
+            <span class="spec-item__value">${escapeHtml(order.customer_name)}<br /><small>${escapeHtml(order.customer_email)} &bull; ${escapeHtml(order.customer_phone)}</small></span>
+          </div>
+          <div>
+            <span class="spec-item__label">Fulfillment (${escapeHtml(order.fulfillment_method)})</span>
+            <span class="spec-item__value">
+              ${
+                order.fulfillment_method === "delivery"
+                  ? `${escapeHtml(order.delivery_barangay)}<br /><small>${escapeHtml(order.delivery_address)}</small>`
+                  : `${escapeHtml(order.meetup_location)}<br /><small>${escapeHtml(order.meetup_schedule || "Schedule via Messenger")}</small>`
+              }
+            </span>
+          </div>
+        </div>
+
+        ${order.customer_notes ? `<div class="notice-box" style="font-size:0.84rem;"><strong>Customer Notes:</strong> ${escapeHtml(order.customer_notes)}</div>` : ""}
+
+        <div class="admin-order-items">
+          ${items
+            .map(
+              (it) => `
+            <div class="admin-order-item-row">
+              <img src="${escapeHtml(it.product_image_snapshot || "")}" alt="${escapeHtml(it.product_name_snapshot)}" />
+              <div>
+                <strong>${escapeHtml(it.product_name_snapshot)}</strong><br />
+                <small style="color:var(--text-muted);">Size: ${escapeHtml(it.selected_size || "N/A")} &bull; Qty: ${it.quantity} &times; ${window.formatPHP(Number(it.unit_price) || 0)}</small>
+              </div>
+              <strong style="font-family:var(--font-mono);">${window.formatPHP(Number(it.line_total) || 0)}</strong>
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+
+        <form id="adm-order-update-form" data-order-id="${escapeHtml(order.id)}" class="form-grid" style="border-top:1px dashed var(--border-light); padding-top:1rem;">
+          <div class="form-field">
+            <label class="form-label" for="ord-status">Order Status</label>
+            <select id="ord-status" class="select">
+              <option value="pending_confirmation" ${order.order_status === "pending_confirmation" ? "selected" : ""}>Pending Confirmation</option>
+              <option value="confirmed" ${order.order_status === "confirmed" ? "selected" : ""}>Confirmed</option>
+              <option value="completed" ${order.order_status === "completed" ? "selected" : ""}>Completed</option>
+              <option value="cancelled" ${order.order_status === "cancelled" ? "selected" : ""}>Cancelled</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="ord-pay-status">Payment Status</label>
+            <select id="ord-pay-status" class="select">
+              <option value="unpaid" ${order.payment_status === "unpaid" ? "selected" : ""}>Unpaid</option>
+              <option value="awaiting_verification" ${order.payment_status === "awaiting_verification" ? "selected" : ""}>Awaiting Verification</option>
+              <option value="paid" ${order.payment_status === "paid" ? "selected" : ""}>Paid</option>
+              <option value="refunded" ${order.payment_status === "refunded" ? "selected" : ""}>Refunded</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="ord-delivery-fee">Confirmed Delivery / Meet-up Fee (₱)</label>
+            <input id="ord-delivery-fee" type="number" min="0" step="0.01" class="input" placeholder="Leave blank if pending" value="${
+              order.delivery_fee === null || order.delivery_fee === undefined ? "" : escapeHtml(order.delivery_fee)
+            }" />
+          </div>
+          <div class="form-field" style="justify-content:flex-end;">
+            <button type="submit" class="btn btn--primary" id="adm-order-save-btn">Save Order Update to Supabase</button>
+          </div>
+        </form>
+      </div>
+    `;
+  }
+
   function renderDashboard(root) {
+    const pendingOrdersCount = (state.orders || []).filter(
+      (o) => o.order_status === "pending_confirmation"
+    ).length;
     const navItems = [
       { id: "overview", label: "Overview" },
+      { id: "orders", label: "Orders", badge: pendingOrdersCount > 0 ? pendingOrdersCount : null },
       { id: "inventory", label: `Inventory (${state.products.length})` },
       { id: "add", label: "+ Add Product" },
       { id: "edit", label: "Edit Product" },
@@ -897,6 +1090,7 @@
     const sectionTitle = navItems.find((n) => n.id === state.section)?.label || "Overview";
     let bodyHtml = "";
     if (state.section === "overview") bodyHtml = renderOverview();
+    else if (state.section === "orders") bodyHtml = renderOrders();
     else if (state.section === "inventory") bodyHtml = renderInventory();
     else if (state.section === "add") bodyHtml = renderProductForm(false);
     else if (state.section === "edit") bodyHtml = renderProductForm(true);
@@ -917,7 +1111,7 @@
             </span>
             <div>
               <div class="brand-name" style="font-size:0.88rem;">MOUNTAIN THRIFTS</div>
-              <div class="brand-slogan" style="font-size:0.6rem;">PRIVATE ADMIN 2.0</div>
+              <div class="brand-slogan" style="font-size:0.6rem;">PRIVATE ADMIN 2.1</div>
             </div>
           </div>
 
@@ -927,6 +1121,7 @@
                 (n) => `
               <button type="button" class="admin-nav-btn ${state.section === n.id ? "is-active" : ""}" data-goto-section="${n.id}">
                 <span>${escapeHtml(n.label)}</span>
+                ${n.badge ? `<span class="admin-nav-count">${n.badge}</span>` : ""}
               </button>
             `
               )
@@ -1207,6 +1402,62 @@
       }
     });
 
+    // Order filters & detail actions
+    document.getElementById("adm-order-search")?.addEventListener("input", (e) => {
+      state.orderSearch = e.target.value;
+      render();
+    });
+    document.getElementById("adm-order-status-filter")?.addEventListener("change", (e) => {
+      state.orderStatusFilter = e.target.value;
+      render();
+    });
+    root.querySelectorAll("[data-adm-open-order]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.selectedOrderId = btn.getAttribute("data-adm-open-order");
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+    document.getElementById("adm-close-order-btn")?.addEventListener("click", () => {
+      state.selectedOrderId = null;
+      render();
+    });
+    document.getElementById("adm-order-update-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const orderId = e.currentTarget.getAttribute("data-order-id");
+      const order = state.orders.find((o) => o.id === orderId);
+      if (!order) return;
+      const saveBtn = document.getElementById("adm-order-save-btn");
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.textContent = "Saving...";
+      }
+      try {
+        const rawFee = document.getElementById("ord-delivery-fee")?.value.trim();
+        const subtotal = Number(order.subtotal) || 0;
+        const hasNumericFee = rawFee !== "" && Number.isFinite(Number(rawFee)) && Number(rawFee) >= 0;
+        const feeVal = hasNumericFee ? Number(Number(rawFee).toFixed(2)) : null;
+        const feePending = order.fulfillment_method === "delivery" && feeVal === null;
+        const nextTotal = subtotal + (feeVal || 0);
+
+        await window.SupabaseProducts.updateOrderAdmin(orderId, {
+          order_status: document.getElementById("ord-status")?.value,
+          payment_status: document.getElementById("ord-pay-status")?.value,
+          delivery_fee: feeVal,
+          delivery_fee_pending: feePending,
+          total: Number(nextTotal.toFixed(2))
+        });
+        showToast(`Updated order ${order.order_number} in Supabase.`);
+        await refreshDashboardData();
+      } catch (err) {
+        showToast(err.message || "Failed to update order.", true);
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.textContent = "Save Order Update to Supabase";
+        }
+      }
+    });
+
     // Store settings submit
     document.getElementById("adm-settings-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -1215,8 +1466,8 @@
         await window.SupabaseProducts.saveStoreSettings({
           business_name: document.getElementById("st-business")?.value.trim(),
           owner_reseller: document.getElementById("st-owner")?.value.trim(),
-          messenger_url: document.getElementById("st-messenger")?.value.trim(),
-          instagram_url: document.getElementById("st-instagram")?.value.trim(),
+          messenger_url: "",
+          instagram_url: "",
           contact_email: document.getElementById("st-email")?.value.trim(),
           contact_phone: document.getElementById("st-phone")?.value.trim(),
           about_summary: document.getElementById("st-about")?.value.trim(),

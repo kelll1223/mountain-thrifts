@@ -6,44 +6,54 @@
  * ========================================================================== */
 
 :root {
-  --black: #121613;
-  --black-elevated: #1b221d;
-  --off-white: #f4f1ea;
-  --sand: #e7e1d3;
-  --white: #ffffff;
-  --forest: #244232;
-  --forest-hover: #1a3225;
-  --moss: #5f7559;
-  --sage: #a7b89c;
-  --silver: #c2c5bd;
+  --paper: #f1e9d9;
+  --black: #242522;
+  --black-elevated: #2d2e29;
+  --off-white: #f4efe5;
+  --sand: #e8ddc9;
+  --beige: #e8ddc9;
+  --sage-bg: #dce2d3;
+  --denim-bg: #dce4e6;
+  --ivory: #faf5e9;
+  --white: #faf5e9;
+  --photo-bg: #ffffff;
+  --forest: #355b46;
+  --forest-hover: #274535;
+  --moss: #8a956d;
+  --sage: #b4be9e;
+  --silver: #c8c6ba;
   --bark: #3b2f24;
-  --terracotta: #8c5a3c;
+  --terracotta: #b87553;
+  --rust: #b87553;
+  --denim: #718b99;
+  --ochre: #c5a66c;
 
-  --text-main: #141915;
-  --text-muted: #525950;
-  --text-on-dark: #f4f1ea;
-  --text-muted-dark: #a7b89c;
+  --text-main: #252521;
+  --text-muted: #58584f;
+  --text-on-dark: #f4efe5;
+  --text-muted-dark: #b4be9e;
 
-  --border-light: rgba(36, 66, 50, 0.14);
-  --border-dark: rgba(167, 184, 156, 0.22);
-  --border-silver: rgba(194, 197, 189, 0.5);
+  --border-light: rgba(37, 37, 33, 0.16);
+  --border-dark: rgba(197, 166, 108, 0.24);
+  --border-silver: rgba(197, 166, 108, 0.45);
 
-  --danger: #9f2d2d;
-  --danger-bg: #fdf2f2;
-  --warning-bg: #f6f2e6;
-  --warning-border: #8c5a3c;
+  --danger: #9f3529;
+  --danger-bg: #fcf1ed;
+  --warning-bg: #f6eedf;
+  --warning-border: #b87553;
 
-  --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
-  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Syne", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-body: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --shadow-sm: 0 4px 14px rgba(17, 19, 18, 0.06);
-  --shadow-md: 0 14px 36px rgba(17, 19, 18, 0.12);
-  --shadow-lg: 0 24px 56px rgba(17, 19, 18, 0.22);
-  --transition: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --shadow-sm: 0 3px 10px rgba(36, 37, 34, 0.08);
+  --shadow-md: 0 12px 30px rgba(36, 37, 34, 0.13);
+  --shadow-lg: 0 22px 52px rgba(36, 37, 34, 0.22);
+  --shadow-zine: 4px 4px 0 rgba(36, 37, 34, 0.88);
+  --transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 *,
@@ -1374,6 +1384,214 @@ h4 {
 }
 
 /* --------------------------------------------------------------------------
+ * CUSTOMER AUTHENTICATION & HEADER ACCOUNT CHIP (2.1)
+ * -------------------------------------------------------------------------- */
+.header-customer-area {
+  display: flex;
+  align-items: center;
+}
+
+.header-account-btn {
+  padding: 0.48rem 0.85rem;
+  min-height: 40px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(167, 184, 156, 0.35);
+  background: transparent;
+  color: var(--off-white);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.header-account-btn:hover {
+  border-color: var(--sage);
+  background-color: rgba(167, 184, 156, 0.14);
+}
+
+.header-account-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.header-account-chip {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--sage);
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.header-account-signout {
+  border: 1px solid rgba(167, 184, 156, 0.3);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--off-white);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.3rem 0.55rem;
+  cursor: pointer;
+}
+
+.auth-shell {
+  display: flex;
+  justify-content: center;
+  padding: 1rem 0 2rem;
+}
+
+.auth-card {
+  width: min(490px, 100%);
+  background-color: var(--white);
+  border: 1px solid var(--border-light);
+  border-top: 4px solid var(--forest);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+  box-shadow: var(--shadow-md);
+}
+
+.auth-cart-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  background-color: #edf3ee;
+  border: 1px solid rgba(36, 66, 50, 0.25);
+  color: var(--forest);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  margin-bottom: 0.9rem;
+}
+
+.auth-title {
+  font-size: 1.65rem;
+  margin-top: 0.25rem;
+}
+
+.auth-subtitle {
+  margin: 0.4rem 0 1.25rem;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+  padding: 0.3rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--off-white);
+  border: 1px solid var(--border-light);
+  margin-bottom: 1.2rem;
+}
+
+.auth-tab {
+  min-height: 40px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.auth-tab.is-active {
+  background-color: var(--forest);
+  color: var(--white);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-wrap .input {
+  padding-right: 4rem;
+}
+
+.password-toggle-btn {
+  position: absolute;
+  right: 0.45rem;
+  border: none;
+  background: transparent;
+  color: var(--forest);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.35rem 0.45rem;
+  cursor: pointer;
+}
+
+.password-strength {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: -0.45rem;
+}
+
+.password-strength .is-ok {
+  color: var(--forest);
+  font-weight: 700;
+}
+
+.auth-notice--success {
+  background-color: #edf3ee;
+  border-color: var(--forest);
+  color: var(--forest);
+}
+
+.auth-link-btn {
+  border: none;
+  background: transparent;
+  color: var(--forest);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.15rem 0;
+}
+
+.auth-link-btn:hover {
+  text-decoration: underline;
+}
+
+.auth-privacy-note {
+  margin: 1.15rem 0 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border-light);
+}
+
+.receipt-item-thumb {
+  width: 44px;
+  height: 55px;
+  border-radius: 4px;
+  border: 1px solid var(--border-light);
+  object-fit: contain;
+  background-color: var(--white);
+  flex-shrink: 0;
+}
+
+/* --------------------------------------------------------------------------
  * BENEFITS & BRAND STRIP
  * -------------------------------------------------------------------------- */
 .benefits-grid {
@@ -2343,5 +2561,308 @@ h4 {
     color: #ffffff !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * VINTAGE THRIFT / ZINE THEME LAYER (MOUNTAIN THRIFTS 2.1)
+ * -------------------------------------------------------------------------- */
+body {
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(ellipse at 10% 10%, rgba(197, 166, 108, 0.14), transparent 46%),
+    radial-gradient(ellipse at 90% 18%, rgba(113, 139, 153, 0.11), transparent 44%),
+    radial-gradient(ellipse at 16% 85%, rgba(138, 149, 109, 0.11), transparent 46%),
+    radial-gradient(rgba(37, 37, 33, 0.04) 1px, transparent 0);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+}
+
+.section--beige {
+  background-color: var(--beige);
+  border-top: 1px solid rgba(37, 37, 33, 0.1);
+  border-bottom: 1px solid rgba(37, 37, 33, 0.1);
+}
+
+.section--cream,
+.section--white {
+  background-color: var(--off-white);
+  background-image: radial-gradient(rgba(184, 117, 83, 0.04) 1px, transparent 0);
+  background-size: 28px 28px;
+}
+
+.section--sage {
+  background-color: var(--sage-bg);
+  border-top: 1px solid rgba(53, 91, 70, 0.14);
+  border-bottom: 1px solid rgba(53, 91, 70, 0.14);
+}
+
+.section--denim {
+  background-color: var(--denim-bg);
+  border-top: 1px solid rgba(113, 139, 153, 0.22);
+}
+
+.hero-section {
+  background-color: var(--paper);
+}
+
+.site-header {
+  background-color: rgba(241, 233, 217, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 2px solid var(--black);
+}
+
+.site-footer {
+  background-color: var(--black);
+  border-top: 3px solid var(--ochre);
+}
+
+.info-panel:not(.info-panel--dark),
+.shop-toolbar,
+.checkout-card,
+.receipt-sheet,
+.auth-card,
+.upcoming-card {
+  background-color: var(--ivory);
+}
+
+.top-strip {
+  background-color: var(--black);
+  color: var(--off-white);
+  border-bottom: 2px solid var(--ochre);
+  letter-spacing: 0.1em;
+}
+
+.zine-stamp-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0.2rem 0 0.35rem;
+}
+
+.zine-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.24rem 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  border-radius: 3px;
+  border: 1px solid rgba(250, 248, 241, 0.3);
+}
+
+.zine-tag--rust {
+  background-color: var(--rust);
+  color: #faf8f1;
+}
+
+.zine-tag--ochre {
+  background-color: var(--ochre);
+  color: #242522;
+}
+
+.zine-tag--denim {
+  background-color: var(--denim);
+  color: #faf8f1;
+}
+
+/* Subtle vintage tape accent on hero frame */
+.hero-frame {
+  border: 2px solid var(--black);
+  box-shadow: 6px 6px 0 rgba(36, 37, 34, 0.22);
+  position: relative;
+}
+
+.hero-frame::after {
+  content: "";
+  position: absolute;
+  top: -10px;
+  right: 36px;
+  width: 78px;
+  height: 22px;
+  background: rgba(197, 166, 108, 0.58);
+  border: 1px dashed rgba(36, 37, 34, 0.32);
+  transform: rotate(3deg);
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* Paper-inspired editorial product cards */
+.product-card {
+  background-color: var(--ivory);
+  border: 1.5px solid rgba(37, 37, 33, 0.2);
+  box-shadow: 2px 2px 0 rgba(36, 37, 34, 0.08);
+  transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+}
+
+.product-card:hover:not(.product-card--soon) {
+  border-color: var(--black);
+  box-shadow: var(--shadow-zine);
+  transform: translate(-2px, -2px);
+}
+
+.product-card__media {
+  background-color: var(--photo-bg);
+  border-bottom: 1.5px solid rgba(37, 37, 33, 0.14);
+}
+
+.product-card__meta span:last-child {
+  background: rgba(197, 166, 108, 0.2);
+  color: var(--bark);
+  padding: 0.1rem 0.4rem;
+  border-radius: 3px;
+  font-weight: 700;
+}
+
+.badge--available {
+  background-color: var(--forest);
+  color: #faf8f1;
+}
+
+.badge--soon {
+  background-color: var(--ochre);
+  color: var(--black);
+  border: 1px solid rgba(36, 37, 34, 0.2);
+}
+
+.badge--sold {
+  background-color: var(--rust);
+  color: #faf8f1;
+}
+
+.badge--silver {
+  background-color: var(--denim);
+  color: #faf8f1;
+}
+
+.badge--sample {
+  background-color: var(--sand);
+  color: var(--text-main);
+  border: 1px solid rgba(37, 37, 33, 0.22);
+}
+
+/* Quick-Add Size & Quantity Modal */
+.quick-add-dialog {
+  width: min(520px, 100%);
+  padding: 1.5rem;
+}
+
+.quick-add-head {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+  padding-bottom: 1rem;
+  border-bottom: 1.5px dashed rgba(37, 37, 33, 0.22);
+  margin-bottom: 1rem;
+}
+
+.quick-add-thumb {
+  width: 88px;
+  height: 108px;
+  object-fit: contain;
+  background-color: var(--photo-bg);
+  border: 1.5px solid rgba(37, 37, 33, 0.2);
+  border-radius: var(--radius-sm);
+  padding: 0.2rem;
+}
+
+.quick-add-title {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  line-height: 1.25;
+  margin: 0.25rem 0;
+  padding-right: 2rem;
+}
+
+/* Editorial Product Details Spec Card (Oversized Shirts) */
+.editorial-specs {
+  background-color: var(--ivory);
+  border: 1.5px solid var(--black);
+  border-radius: var(--radius-sm);
+  padding: 0.9rem 1rem;
+  box-shadow: 3px 3px 0 rgba(184, 117, 83, 0.35);
+}
+
+.editorial-specs__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding-bottom: 0.45rem;
+  margin-bottom: 0.55rem;
+  border-bottom: 1px dashed rgba(37, 37, 33, 0.28);
+}
+
+.editorial-specs__title {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--black);
+}
+
+.editorial-specs__badge {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 0.16rem 0.45rem;
+  border-radius: 3px;
+  background-color: var(--rust);
+  color: #faf8f1;
+}
+
+.editorial-specs__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem 0.9rem;
+  font-size: 0.85rem;
+}
+
+.editorial-specs__list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  line-height: 1.35;
+}
+
+.editorial-specs__list li::before {
+  content: "▪";
+  color: var(--forest);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.editorial-specs__note {
+  margin: 0.55rem 0 0;
+  font-size: 0.73rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+@media (max-width: 560px) {
+  .editorial-specs__list {
+    grid-template-columns: 1fr;
+  }
+
+  .quick-add-dialog {
+    padding: 1.15rem;
+  }
+
+  .quick-add-head {
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .quick-add-thumb {
+    width: 72px;
+    height: 90px;
   }
 }

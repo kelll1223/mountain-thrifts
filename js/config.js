@@ -15,19 +15,18 @@
 window.STORE_CONFIG = {
   businessName: "MOUNTAIN THRIFTS",
   slogan: "WEAR THE CULTURE.",
+  storeOwnerName: "KelOnSocials969",
   ownerReseller: "KelOnSocials969",
   currencySymbol: "₱",
   operatingBase: "Bay, Laguna, Philippines",
 
   // --------------------------------------------------------------------------
-  // 1. SOCIAL & CONTACT LINKS
+  // 1. STORE CONTACT DETAILS (NO SOCIAL-MEDIA LINKS)
   // --------------------------------------------------------------------------
-  // Replace "YOUR_FACEBOOK_MESSENGER_LINK" with your real link, e.g.:
-  // "https://m.me/yourpageusername"
-  messengerUrl: "YOUR_FACEBOOK_MESSENGER_LINK",
-  instagramUrl: "", // Example: "https://instagram.com/yourhandle"
-  contactEmail: "", // Optional: "mountainthrifts@example.com"
-  contactPhone: "", // Optional: "09XX XXX XXXX"
+  messengerUrl: "",
+  instagramUrl: "",
+  contactEmail: "", // Optional store email
+  contactPhone: "", // Optional store phone
 
   // --------------------------------------------------------------------------
   // 1B. CATALOG & 20-SLOT DISPLAY CONFIGURATION
@@ -90,7 +89,7 @@ window.STORE_CONFIG = {
     // Upload your real GCash QR image to assets/images/payment/ and update the path below:
     qrImage: "assets/images/payment/gcash-qr-placeholder.svg",
     instructions:
-      "GCash payments are arranged directly through Mountain Thrifts on Facebook Messenger after submitting your order."
+      "GCash payments are only available when enabled and configured by Mountain Thrifts."
   },
 
   // --------------------------------------------------------------------------
@@ -103,7 +102,7 @@ window.STORE_CONFIG = {
       fee: 0,
       cashEnabled: true, // Allow "Cash upon Meet-up"
       scheduleNotice:
-        "Your preferred meetup schedule will be confirmed by Mountain Thrifts through Messenger.",
+        "Your preferred meet-up schedule must be confirmed by Mountain Thrifts before fulfillment.",
       municipalities: [
         {
           id: "bay-laguna",
@@ -114,7 +113,7 @@ window.STORE_CONFIG = {
               id: "bay-point-1",
               name: "Bay, Laguna Public Meet-up Point",
               exactLocation:
-                "Public, well-lit landmark in Bay, Laguna — exact spot confirmed via Messenger",
+                "Public, well-lit landmark in Bay, Laguna — confirmed by Mountain Thrifts before meet-up",
               availableDays: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
               timeSlots: [
                 "10:00 AM - 12:00 PM",
@@ -122,7 +121,7 @@ window.STORE_CONFIG = {
                 "4:00 PM - 6:00 PM"
               ],
               instructions:
-                "Please wait for seller confirmation on Messenger before heading to the meet-up point.",
+                "Please wait for confirmation from Mountain Thrifts before heading to the meet-up point.",
               available: true
             }
           ]
@@ -134,7 +133,7 @@ window.STORE_CONFIG = {
     delivery: {
       enabled: true,
       // Set a number (e.g. 80) if you have a fixed delivery fee, or keep null
-      // so customers see "To be confirmed by seller through Messenger".
+      // so customers see "Pending — to be confirmed by Mountain Thrifts".
       fee: null,
       cashOnDeliveryEnabled: true, // Cash on Delivery enabled for website checkout
       deliveryMunicipalities: [
@@ -155,7 +154,7 @@ window.STORE_CONFIG = {
         "Tranca, Bay, Laguna"
       ],
       instructions:
-        "Local delivery serves Bay, Laguna barangays only. Delivery schedule and exact rider fee (if applicable) will be confirmed by Mountain Thrifts through Messenger before dispatch."
+        "Local delivery serves Bay, Laguna barangays only. Delivery schedule and exact rider fee (if applicable) will be confirmed by Mountain Thrifts before dispatch."
     },
 
     // OPTION C: SELLER-APPROVED PICKUP (DISABLED — MEET-UP & DELIVERY ONLY)

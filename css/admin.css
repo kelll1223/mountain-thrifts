@@ -377,3 +377,151 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* --------------------------------------------------------------------------
+ * VINTAGE THRIFT / ZINE ALIGNMENT & ORDER MANAGEMENT STYLES (ADMIN 2.1)
+ * -------------------------------------------------------------------------- */
+.admin-body {
+  background-color: var(--paper, #f1e9d9);
+  background-image:
+    radial-gradient(ellipse at 15% 15%, rgba(197, 166, 108, 0.13), transparent 45%),
+    radial-gradient(ellipse at 85% 80%, rgba(138, 149, 109, 0.11), transparent 45%),
+    radial-gradient(rgba(37, 37, 33, 0.035) 1px, transparent 0);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
+}
+
+.admin-topbar {
+  background-color: var(--ivory, #faf5e9);
+  border-bottom: 1.5px solid rgba(37, 37, 33, 0.18);
+}
+
+.admin-kpi-card,
+.admin-table-wrap,
+.admin-upload-box,
+.admin-slot-tile,
+.admin-photo-card {
+  background-color: var(--ivory, #faf5e9);
+}
+
+.admin-auth-screen {
+  background: linear-gradient(155deg, #242522 0%, #2f3b32 58%, #355b46 100%);
+}
+
+.admin-auth-card {
+  border: 2px solid var(--black);
+  box-shadow: 6px 6px 0 rgba(197, 166, 108, 0.45);
+}
+
+.admin-kpi-card {
+  border: 1.5px solid rgba(37, 37, 33, 0.18);
+  box-shadow: 3px 3px 0 rgba(36, 37, 34, 0.08);
+}
+
+.admin-table-wrap {
+  border: 1.5px solid rgba(37, 37, 33, 0.2);
+  box-shadow: 3px 3px 0 rgba(36, 37, 34, 0.06);
+}
+
+.admin-order-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.55rem;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.admin-order-status--pending_confirmation {
+  background-color: rgba(197, 166, 108, 0.28);
+  color: #3b2f24;
+  border: 1px solid var(--ochre);
+}
+
+.admin-order-status--confirmed {
+  background-color: rgba(113, 139, 153, 0.2);
+  color: #243742;
+  border: 1px solid var(--denim);
+}
+
+.admin-order-status--completed,
+.admin-order-status--paid {
+  background-color: rgba(53, 91, 70, 0.16);
+  color: var(--forest);
+  border: 1px solid var(--forest);
+}
+
+.admin-order-status--cancelled,
+.admin-order-status--refunded {
+  background-color: rgba(159, 53, 41, 0.14);
+  color: var(--danger);
+  border: 1px solid var(--danger);
+}
+
+.admin-order-status--unpaid,
+.admin-order-status--awaiting_verification,
+.admin-order-status--fee-pending {
+  background-color: rgba(184, 117, 83, 0.18);
+  color: #7a3e22;
+  border: 1px solid var(--rust);
+}
+
+.admin-order-detail {
+  background-color: var(--ivory);
+  border: 1.5px solid var(--black);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  box-shadow: 4px 4px 0 rgba(36, 37, 34, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.admin-order-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.admin-order-item-row {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.55rem 0.65rem;
+  background-color: var(--photo-bg);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+}
+
+.admin-order-item-row img {
+  width: 52px;
+  height: 64px;
+  object-fit: contain;
+  border-radius: 3px;
+}
+
+.admin-check-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  background-color: var(--ivory);
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.admin-nav-count {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.1rem 0.42rem;
+  border-radius: 999px;
+  background-color: var(--rust);
+  color: #faf8f1;
+}

@@ -24,6 +24,7 @@ window.Checkout = (function () {
 
   let currentStep = 1;
   let lastSubmittedSignature = null;
+  let isSubmittingOrder = false;
 
   const state = {
     customer: {
@@ -188,6 +189,8 @@ window.Checkout = (function () {
           subtotalDisplay,
           hasUnpricedItems: pricing.hasUnpricedItems,
           fee,
+          deliveryFeePending: false,
+          totalIsProvisional: pricing.hasUnpricedItems,
           feeDisplay: window.formatPHP(fee),
           totalDisplay
         };
@@ -197,10 +200,10 @@ window.Checkout = (function () {
         subtotalDisplay,
         hasUnpricedItems: pricing.hasUnpricedItems,
         fee: null,
-        feeDisplay: "To be confirmed by seller through Messenger",
-        totalDisplay: pricing.allUnpriced
-          ? "To be confirmed via Messenger (items + delivery)"
-          : `${subtotalDisplay} + delivery fee (TBD)`
+        deliveryFeePending: true,
+        totalIsProvisional: true,
+        feeDisplay: "Pending — to be confirmed by Mountain Thrifts",
+        totalDisplay: "To be confirmed by Mountain Thrifts"
       };
     }
 
@@ -216,7 +219,9 @@ window.Checkout = (function () {
         subtotalDisplay,
         hasUnpricedItems: pricing.hasUnpricedItems,
         fee,
-        feeDisplay: fee === 0 ? "₱0 (Meet-up)" : window.formatPHP(fee),
+        deliveryFeePending: false,
+        totalIsProvisional: pricing.hasUnpricedItems,
+        feeDisplay: fee === 0 ? "₱0.00 (Meet-up)" : window.formatPHP(fee),
         totalDisplay
       };
     }
@@ -232,9 +237,30 @@ window.Checkout = (function () {
       subtotalDisplay,
       hasUnpricedItems: pricing.hasUnpricedItems,
       fee: pickupFee,
+      deliveryFeePending: false,
+      totalIsProvisional: pricing.hasUnpricedItems,
       feeDisplay: pickupFee === 0 ? "₱0 (Pickup)" : window.formatPHP(pickupFee),
       totalDisplay
     };
+  }
+
+  function prefillAuthenticatedCustomer() {
+    const user = window.CustomerAuth?.getUser();
+    const profile = window.CustomerAuth?.getProfile();
+    if (!user) return;
+
+    if (user.email) {
+      state.customer.email = user.email;
+    }
+    if (!state.customer.fullName.trim()) {
+      const full = `${profile?.first_name || user.user_metadata?.first_name || ""} ${
+        profile?.last_name || user.user_metadata?.last_name || ""
+      }`.trim();
+      if (full) state.customer.fullName = full;
+    }
+    if (!state.customer.mobile.trim() && profile?.phone) {
+      state.customer.mobile = profile.phone;
+    }
   }
 
   function start() {
@@ -243,10 +269,15 @@ window.Checkout = (function () {
       window.UI?.navigateTo("shop");
       return;
     }
+    if (window.CustomerAuth && !window.CustomerAuth.requireVerifiedForCheckout()) {
+      return;
+    }
+    prefillAuthenticatedCustomer();
     initDefaults();
     currentStep = 1;
     state.errors = {};
     state.confirmedAccurate = false;
+    isSubmittingOrder = false;
     render();
     window.UI?.navigateTo("checkout");
   }
@@ -394,19 +425,32 @@ window.Checkout = (function () {
             .join("")}
         </div>
         <div class="summary-row">
-          <span>Subtotal</span>
+          <span>Product Subtotal</span>
           <strong style="text-align:right;">${escapeHtml(totals.subtotalDisplay)}</strong>
         </div>
         <div class="summary-row">
-          <span>Delivery / Meet-up</span>
+          <span>${escapeHtml(
+            state.fulfillment.method === "meetup"
+              ? "Meet-up Fee"
+              : state.fulfillment.method === "pickup"
+              ? "Pickup Fee"
+              : "Delivery Fee"
+          )}</span>
           <span style="text-align:right; font-size:0.85rem;">${escapeHtml(totals.feeDisplay)}</span>
         </div>
         <div class="summary-row summary-row--total">
-          <span>Total</span>
+          <span>${totals.deliveryFeePending ? "Final Payable Amount" : "Total"}</span>
           <span style="text-align:right;">${escapeHtml(totals.totalDisplay)}</span>
         </div>
+        ${
+          totals.deliveryFeePending
+            ? `<div class="notice-box" style="font-size:0.78rem;">
+                <strong>Provisional Amount:</strong> Product subtotal excludes the delivery fee and is <strong>not</strong> the final payable total. Mountain Thrifts will confirm the exact fee before fulfillment.
+              </div>`
+            : ""
+        }
         <div class="notice-box" style="font-size:0.8rem;">
-          Static checkout — no account needed. Final confirmation happens directly with Mountain Thrifts on Messenger.
+          Verified account checkout — product totals are verified from our live catalog. Pending delivery fees and schedules are confirmed by Mountain Thrifts before fulfillment.
         </div>
       </aside>
     `;
@@ -466,12 +510,14 @@ window.Checkout = (function () {
     }
 
     if (currentStep === 2) {
+      prefillAuthenticatedCustomer();
+      const verifiedEmail = window.CustomerAuth?.getUser()?.email || state.customer.email;
       return `
         <div>
           <span class="eyebrow">Step 2 of 5</span>
           <h2 style="margin-top:0.25rem;">Customer Information</h2>
           <p style="margin:0.35rem 0 0; color:var(--text-muted); font-size:0.9rem;">
-            No account or password needed. Meet-up, delivery, or pickup details come next in Step 3.
+            Signed in as <strong>${escapeHtml(verifiedEmail)}</strong>. Meet-up or delivery details come next in Step 3.
           </p>
         </div>
         <div class="form-grid">
@@ -481,13 +527,13 @@ window.Checkout = (function () {
             <span class="field-error">${escapeHtml(state.errors.fullName || "")}</span>
           </div>
           <div class="form-field">
-            <label class="form-label" for="cust-mobile">Mobile Number *</label>
+            <label class="form-label" for="cust-mobile">Philippine Mobile Number *</label>
             <input id="cust-mobile" class="input ${state.errors.mobile ? "is-invalid" : ""}" type="tel" value="${escapeHtml(state.customer.mobile)}" placeholder="09171234567" required />
             <span class="field-error">${escapeHtml(state.errors.mobile || "")}</span>
           </div>
           <div class="form-field">
-            <label class="form-label" for="cust-email">Email Address (Optional)</label>
-            <input id="cust-email" class="input ${state.errors.email ? "is-invalid" : ""}" type="email" value="${escapeHtml(state.customer.email)}" placeholder="name@example.com" />
+            <label class="form-label" for="cust-email">Verified Account Email *</label>
+            <input id="cust-email" class="input ${state.errors.email ? "is-invalid" : ""}" type="email" value="${escapeHtml(verifiedEmail)}" readonly style="background-color:#f3efe6;" />
             <span class="field-error">${escapeHtml(state.errors.email || "")}</span>
           </div>
           <div class="form-field form-field--full">
@@ -600,7 +646,7 @@ window.Checkout = (function () {
         const feeText =
           typeof f.delivery.fee === "number"
             ? window.formatPHP(f.delivery.fee)
-            : "To be confirmed by seller through Messenger";
+            : "Pending — to be confirmed by Mountain Thrifts";
         detailSection = `
           <div class="notice-box">
             <strong>Delivery Fee:</strong> ${escapeHtml(feeText)}<br />
@@ -697,19 +743,13 @@ window.Checkout = (function () {
       const paymentOpts = getAvailablePaymentMethods();
       const gcash = cfg.gcash;
       const hasGcashDetails = Boolean(gcash.accountName && gcash.accountNumber);
-      const messengerUrl = (cfg.messengerUrl || "").trim();
-      const messengerReady = Boolean(
-        messengerUrl &&
-          messengerUrl !== "YOUR_FACEBOOK_MESSENGER_LINK" &&
-          /^https?:\/\//i.test(messengerUrl)
-      );
 
       return `
         <div>
           <span class="eyebrow">Step 4 of 5</span>
           <h2 style="margin-top:0.25rem;">Payment Method</h2>
           <p style="margin:0.35rem 0 0; color:var(--text-muted); font-size:0.9rem;">
-            Website checkout serves Cash payment only for ${escapeHtml(state.fulfillment.method.toUpperCase())}. Want to pay via GCash? You can request GCash directly on Messenger.
+            Currently available payment option for ${escapeHtml(state.fulfillment.method.toUpperCase())}. Only payment methods enabled in store settings appear below.
           </p>
         </div>
 
@@ -762,14 +802,9 @@ window.Checkout = (function () {
             }
           </div>
 
-          <div class="notice-box" id="gcash-messenger-notice" style="background:var(--white); border-color:var(--border-light);">
-            <strong>Prefer to pay via GCash?</strong><br />
-            <span>GCash payments are handled directly through our Facebook Messenger chat. Complete your order receipt in the next step, then message us on Messenger to request our GCash details.</span>
-            ${
-              messengerReady
-                ? `<div style="margin-top:0.65rem;"><a href="${escapeHtml(messengerUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn--outline btn--sm">Message Us on Messenger for GCash</a></div>`
-                : ""
-            }
+          <div class="notice-box" style="background:var(--ivory); border-color:var(--border-light);">
+            <strong>Payment Note:</strong><br />
+            <span>GCash is currently disabled in store settings and is not accepted through this checkout. Orders start as <strong>Unpaid</strong> until payment is verified upon fulfillment.</span>
           </div>
         `
         }
@@ -826,7 +861,12 @@ window.Checkout = (function () {
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem; border-top:1px solid var(--border-light); padding-top:0.75rem;">
           <div>
             <span class="spec-item__label">Payment &amp; Total</span>
-            <strong>${escapeHtml(chosenPay?.title || "GCash")}</strong> &bull; ${escapeHtml(totals.totalDisplay)}
+            ${
+              totals.deliveryFeePending
+                ? `<strong>${escapeHtml(chosenPay?.title || "Cash")}</strong> &bull; Product Subtotal: ${escapeHtml(totals.subtotalDisplay)}<br />
+                   <small style="color:var(--text-muted);">Delivery Fee: Pending — to be confirmed by Mountain Thrifts &bull; Final Payable Amount: To be confirmed by Mountain Thrifts</small>`
+                : `<strong>${escapeHtml(chosenPay?.title || "Cash")}</strong> &bull; ${escapeHtml(totals.totalDisplay)}`
+            }
           </div>
           <button type="button" class="btn btn--outline btn--sm" data-edit-step="4">Edit</button>
         </div>
@@ -970,7 +1010,11 @@ window.Checkout = (function () {
       ?.addEventListener("click", handleOrderSubmit);
   }
 
-  function handleOrderSubmit() {
+  async function handleOrderSubmit() {
+    if (isSubmittingOrder) return;
+    if (window.CustomerAuth && !window.CustomerAuth.requireVerifiedForCheckout()) {
+      return;
+    }
     if (!validateStep(5)) {
       render();
       return;
@@ -991,35 +1035,129 @@ window.Checkout = (function () {
 
     if (lastSubmittedSignature === signature && window.Receipt.getActiveReceipt()) {
       window.UI?.showToast(
-        "Order receipt already generated for this cart in the current session."
+        "Order confirmation already generated for this cart in the current session."
       );
       window.UI?.navigateTo("receipt");
       return;
     }
 
     const cfg = window.STORE_CONFIG;
-    const totals = computeTotals();
+    const submitBtn = document.getElementById("confirm-order-btn");
+    isSubmittingOrder = true;
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Placing Verified Order...";
+    }
+
+    let mun = null;
+    let loc = null;
+    if (state.fulfillment.method === "meetup") {
+      mun = getSelectedMeetupMunicipality();
+      loc = getSelectedMeetupLocation();
+    }
+
+    let dbOrder = null;
+    try {
+      dbOrder = await window.SupabaseAuth.createVerifiedOrder({
+        customerName: state.customer.fullName.trim(),
+        customerPhone: state.customer.mobile.trim(),
+        customerNotes: state.customer.notes.trim(),
+        fulfillmentMethod: state.fulfillment.method,
+        deliveryBarangay:
+          state.fulfillment.method === "delivery" ? state.fulfillment.deliveryMunicipality : "",
+        deliveryAddress:
+          state.fulfillment.method === "delivery" ? state.fulfillment.deliveryAddress.trim() : "",
+        meetupLocation:
+          state.fulfillment.method === "meetup"
+            ? `${mun?.name || "Bay, Laguna"} — ${loc?.name || ""}`.trim()
+            : "",
+        meetupSchedule:
+          state.fulfillment.method === "meetup"
+            ? `${state.fulfillment.preferredDate} (${state.fulfillment.preferredTime})`
+            : "",
+        paymentMethod: state.payment.method,
+        items: detailedItems.map(({ product, selectedSize, quantity }) => ({
+          product_id: product.id,
+          selected_size: selectedSize || product.size || "Confirm via Messenger",
+          quantity
+        }))
+      });
+    } catch (err) {
+      isSubmittingOrder = false;
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "CONFIRM MY ORDER";
+      }
+      window.UI?.showToast(err?.message || "Order could not be placed.", true);
+      return;
+    }
+
+    // Build receipt strictly from the trusted server-returned order record
+    const serverItems = Array.isArray(dbOrder.items) ? dbOrder.items : [];
+    const serverSubtotal = Number(dbOrder.subtotal) || 0;
+    const serverFee =
+      dbOrder.delivery_fee === null || dbOrder.delivery_fee === undefined
+        ? null
+        : Number(dbOrder.delivery_fee);
+    const serverTotal = Number(dbOrder.total) || 0;
+    const deliveryFeePending = Boolean(dbOrder.delivery_fee_pending);
+    const hasUnpriced = Boolean(dbOrder.has_unpriced_items);
+    const allUnpriced = hasUnpriced && serverSubtotal === 0;
+    const totalIsProvisional = Boolean(
+      dbOrder.total_is_provisional || deliveryFeePending || hasUnpriced
+    );
+
+    const totals = {
+      subtotal: serverSubtotal,
+      subtotalDisplay: allUnpriced
+        ? "To be confirmed via Messenger"
+        : hasUnpriced
+        ? `${window.formatPHP(serverSubtotal)} + TBD items`
+        : window.formatPHP(serverSubtotal),
+      fee: serverFee,
+      deliveryFeePending,
+      totalIsProvisional,
+      provisionalTotal: serverTotal,
+      feeDisplay: deliveryFeePending
+        ? "Pending — to be confirmed by Mountain Thrifts"
+        : serverFee === null
+        ? "Pending — to be confirmed by Mountain Thrifts"
+        : serverFee === 0
+        ? `₱0.00 (${
+            dbOrder.fulfillment_method === "meetup"
+              ? "Meet-up"
+              : dbOrder.fulfillment_method === "pickup"
+              ? "Pickup"
+              : "Delivery"
+          })`
+        : window.formatPHP(serverFee),
+      totalDisplay: deliveryFeePending
+        ? "To be confirmed by Mountain Thrifts"
+        : allUnpriced
+        ? "To be confirmed via Messenger"
+        : hasUnpriced
+        ? `${window.formatPHP(serverTotal)} + TBD items`
+        : window.formatPHP(serverTotal)
+    };
 
     let fulfillmentPayload = {};
-    if (state.fulfillment.method === "meetup") {
-      const mun = getSelectedMeetupMunicipality();
-      const loc = getSelectedMeetupLocation();
+    if (dbOrder.fulfillment_method === "meetup") {
       fulfillmentPayload = {
         method: "meetup",
         methodLabel: "Local Meet-up",
-        municipality: mun?.name || "",
-        locationName: loc?.name || "",
+        municipality: mun?.name || "Bay, Laguna",
+        locationName: dbOrder.meetup_location || loc?.name || "",
         exactLocation: loc?.exactLocation || "",
         preferredDate: state.fulfillment.preferredDate,
         preferredTime: state.fulfillment.preferredTime,
         note: state.fulfillment.meetupNote.trim()
       };
-    } else if (state.fulfillment.method === "delivery") {
+    } else if (dbOrder.fulfillment_method === "delivery") {
       fulfillmentPayload = {
         method: "delivery",
         methodLabel: "Local Delivery",
-        municipality: state.fulfillment.deliveryMunicipality,
-        address: state.fulfillment.deliveryAddress.trim(),
+        municipality: dbOrder.delivery_barangay || state.fulfillment.deliveryMunicipality,
+        address: dbOrder.delivery_address || state.fulfillment.deliveryAddress.trim(),
         note: state.fulfillment.deliveryNote.trim(),
         instructions: cfg.fulfillment.delivery.instructions
       };
@@ -1035,56 +1173,73 @@ window.Checkout = (function () {
     const paymentMap = {
       gcash: {
         methodLabel: "GCash",
-        status: "Awaiting GCash Payment",
+        status: "Unpaid — Awaiting GCash Verification",
         instructions: cfg.gcash.instructions
       },
       cash_meetup: {
         methodLabel: "Cash upon Meet-up",
-        status: "Pending Seller Confirmation",
+        status: "Unpaid — Pay Cash at Meet-up",
         instructions:
           "Prepare exact cash for the confirmed meet-up schedule with Mountain Thrifts."
       },
       cash_delivery: {
         methodLabel: "Cash on Delivery",
-        status: "Cash on Delivery",
+        status: "Unpaid — Cash on Delivery",
         instructions: "Pay in cash upon arrival of your confirmed delivery."
       },
       cash_pickup: {
         methodLabel: "Cash on Pickup",
-        status: "Cash on Pickup",
+        status: "Unpaid — Cash on Pickup",
         instructions:
           "Pay in cash when picking up your items at the seller-confirmed time."
       }
     };
 
     const orderPayload = {
+      reference: dbOrder.order_number,
+      orderStatus: "Pending Seller Confirmation",
+      createdAtText: dbOrder.created_at
+        ? new Date(dbOrder.created_at).toLocaleString("en-PH", {
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+          })
+        : undefined,
       customer: {
-        fullName: state.customer.fullName.trim(),
-        mobile: state.customer.mobile.trim(),
-        email: state.customer.email.trim(),
-        notes: state.customer.notes.trim()
+        fullName: dbOrder.customer_name,
+        mobile: dbOrder.customer_phone,
+        email: dbOrder.customer_email,
+        notes: dbOrder.customer_notes || ""
       },
       fulfillment: fulfillmentPayload,
-      items: detailedItems.map(({ product, selectedSize, quantity, unitPrice, lineTotal }) => ({
-        id: product.id,
-        name: product.name,
-        categoryLabel: window.getCategoryLabel(product.category),
-        size: selectedSize || product.size || "Confirm via Messenger",
-        quantity,
-        unitPrice,
-        lineTotal
+      items: serverItems.map((it) => ({
+        id: it.product_id,
+        name: it.product_name_snapshot,
+        image: it.product_image_snapshot || "",
+        categoryLabel: window.getCategoryLabel(it.product_category_snapshot),
+        size: it.selected_size || "Confirm via Messenger",
+        quantity: it.quantity,
+        unitPrice: it.unit_price === null || it.unit_price === undefined ? null : Number(it.unit_price),
+        lineTotal: it.line_total === null || it.line_total === undefined ? null : Number(it.line_total)
       })),
       totals,
-      payment: paymentMap[state.payment.method] || paymentMap.cash_delivery
+      payment: paymentMap[dbOrder.payment_method] || paymentMap.cash_delivery
     };
 
+    isSubmittingOrder = false;
     lastSubmittedSignature = signature;
     window.Receipt.createAndShow(orderPayload);
     window.Cart.clear();
-    window.UI?.showToast("Order receipt generated! Send it through Messenger.");
+    window.UI?.showToast(`Order ${dbOrder.order_number} saved! Save or print your confirmation receipt.`);
   }
 
   function render() {
+    if (window.CustomerAuth && !window.CustomerAuth.requireVerifiedForCheckout()) {
+      return;
+    }
+    prefillAuthenticatedCustomer();
     initDefaults();
     renderProgress();
     const root = document.getElementById("checkout-root");

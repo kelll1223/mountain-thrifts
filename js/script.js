@@ -63,6 +63,8 @@ window.UI = (function () {
       window.Receipt.render();
     } else if (viewName === "shop") {
       renderShopGrid();
+    } else if (viewName === "auth") {
+      window.CustomerAuth?.renderAuthView();
     }
 
     closeMobileNav();
@@ -202,21 +204,21 @@ window.UI = (function () {
           </div>
           <div class="product-card__actions">
             ${
-              purchasable && hasMultiSizes
+              purchasable
                 ? `<button
                     type="button"
                     class="btn btn--primary btn--sm"
-                    data-open-product="${escapeHtml(item.id)}"
+                    data-add-cart="${escapeHtml(item.id)}"
                   >
-                    Select Size
+                    ADD TO CART
                   </button>`
                 : `<button
                     type="button"
                     class="btn btn--primary btn--sm"
-                    data-quick-add="${escapeHtml(item.id)}"
-                    ${!purchasable ? "disabled" : ""}
+                    disabled
+                    aria-disabled="true"
                   >
-                    ${purchasable ? "Add to Cart" : "Sold Out"}
+                    Sold Out
                   </button>`
             }
             <button
@@ -241,10 +243,20 @@ window.UI = (function () {
       });
     });
 
-    container.querySelectorAll("[data-quick-add]").forEach((btn) => {
+    container.querySelectorAll("[data-add-cart]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const id = btn.getAttribute("data-quick-add");
-        window.Cart.add(id, 1);
+        const id = btn.getAttribute("data-add-cart");
+        const product = window.getProductById(id);
+        if (!product || !window.isProductPurchasable(product)) {
+          showToast("This item is currently unavailable.", true);
+          return;
+        }
+        const sizes = Array.isArray(product.availableSizes) ? product.availableSizes : [];
+        if (sizes.length > 1) {
+          openQuickAddModal(id);
+        } else {
+          window.Cart.add(id, 1, sizes[0] || "");
+        }
       });
     });
 
@@ -629,11 +641,11 @@ window.UI = (function () {
     const sizeDisplay =
       availableSizes.length > 0
         ? availableSizes.join(", ")
-        : product.size || "Confirm via Messenger";
-    const conditionDisplay = product.condition || "Confirm via Messenger";
-    const brandDisplay = product.brand || "Confirm via Messenger";
+        : product.size || "Confirmed by Store";
+    const conditionDisplay = product.condition || "Confirmed by Store";
+    const brandDisplay = product.brand || "Confirmed by Store";
     let selectedQty = 1;
-    let selectedSize = availableSizes[0] || product.size || "Confirm via Messenger";
+    let selectedSize = availableSizes[0] || product.size || "Confirmed by Store";
 
     body.innerHTML = `
       <div class="modal-gallery">
@@ -698,7 +710,7 @@ window.UI = (function () {
         <div style="font-family:var(--font-mono); font-size:1.35rem; font-weight:700; color:var(--forest);">
           ${escapeHtml(priceDisplay)}${
             product.price === null
-              ? ` <span style="font-size:0.78rem; font-weight:500; color:var(--text-muted);">(Confirm via Messenger)</span>`
+              ? ` <span style="font-size:0.78rem; font-weight:500; color:var(--text-muted);">(Confirmed by Store)</span>`
               : ""
           }
         </div>
@@ -722,6 +734,33 @@ window.UI = (function () {
             <span class="spec-item__value">${escapeHtml(brandDisplay)}</span>
           </div>
         </div>
+
+        ${
+          product.category === "shirts"
+            ? `
+          <div class="editorial-specs" aria-label="Product details">
+            <div class="editorial-specs__head">
+              <span class="editorial-specs__title">PRODUCT DETAILS</span>
+              <span class="editorial-specs__badge">Oversized Tee Spec</span>
+            </div>
+            <ul class="editorial-specs__list">
+              <li>Premium-copy quality</li>
+              <li>Oversized fit</li>
+              <li>100% cotton fabric</li>
+              <li>Heavyweight 255–280 GSM</li>
+              ${
+                availableSizes.length > 0
+                  ? `<li>Sizes: ${escapeHtml(availableSizes.join(" / "))}</li>`
+                  : ""
+              }
+            </ul>
+            <p class="editorial-specs__note">
+              Supplier-provided specifications (subject to verification). Not an authentic, original, or officially licensed brand release.
+            </p>
+          </div>
+        `
+            : ""
+        }
 
         ${
           purchasable
@@ -764,7 +803,7 @@ window.UI = (function () {
               ${
                 typeof product.stockQuantity === "number"
                   ? `${product.stockQuantity} unit(s) available`
-                  : "Exact piece availability confirmed via Messenger"
+                  : "Exact piece availability confirmed by Mountain Thrifts"
               }
             </span>
           </div>
@@ -850,6 +889,151 @@ window.UI = (function () {
     document.body.classList.remove("no-scroll");
   }
 
+  function openQuickAddModal(productId) {
+    const product = window.getProductById(productId);
+    const modal = document.getElementById("quick-add-modal");
+    const body = document.getElementById("quick-add-body");
+    if (!product || !window.isProductPurchasable(product) || !modal || !body) {
+      showToast("This item is currently unavailable.", true);
+      return;
+    }
+
+    const sizes = Array.isArray(product.availableSizes) ? product.availableSizes : [];
+    const maxQty = window.getMaxOrderQuantity(product);
+    let selectedSize = sizes.length === 1 ? sizes[0] : "";
+    let selectedQty = 1;
+
+    body.innerHTML = `
+      <div class="quick-add-head">
+        <img
+          src="${escapeHtml(product.images[0] || "")}"
+          alt="${escapeHtml(product.imageAlts?.[0] || product.name)}"
+          class="quick-add-thumb"
+        />
+        <div>
+          <span class="badge badge--silver">${escapeHtml(window.getCategoryLabel(product.category))}</span>
+          <h2 id="quick-add-title" class="quick-add-title">${escapeHtml(product.name)}</h2>
+          <div style="font-family:var(--font-mono); font-weight:700; color:var(--forest); font-size:1.05rem;">
+            ${escapeHtml(window.formatProductPrice(product.price))}
+          </div>
+        </div>
+      </div>
+
+      ${
+        sizes.length > 0
+          ? `
+        <div class="modal-size-picker" style="margin-bottom:1rem;">
+          <span class="spec-item__label" style="margin-bottom:0.45rem;">Choose Available Size *</span>
+          <div class="size-options-row" data-size-count="${sizes.length}" role="group" aria-label="Available sizes">
+            ${sizes
+              .map(
+                (sz) => `
+              <button
+                type="button"
+                class="size-option-btn ${selectedSize === sz ? "is-selected" : ""}"
+                data-qa-size="${escapeHtml(sz)}"
+                aria-pressed="${selectedSize === sz ? "true" : "false"}"
+              >
+                ${escapeHtml(sz)}
+              </button>
+            `
+              )
+              .join("")}
+          </div>
+          <span id="qa-size-error" class="field-error" role="alert"></span>
+        </div>
+      `
+          : ""
+      }
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:1.15rem;">
+        <div>
+          <span class="spec-item__label" style="margin-bottom:0.25rem;">Quantity</span>
+          <div class="qty-control">
+            <button type="button" class="qty-btn" id="qa-qty-dec" aria-label="Decrease quantity">&minus;</button>
+            <span class="qty-value" id="qa-qty-val">1</span>
+            <button type="button" class="qty-btn" id="qa-qty-inc" aria-label="Increase quantity">+</button>
+          </div>
+        </div>
+        <span style="font-size:0.78rem; color:var(--text-muted);">
+          ${
+            typeof product.stockQuantity === "number"
+              ? `${product.stockQuantity} unit(s) available`
+              : `Max ${maxQty} per order`
+          }
+        </span>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr auto; gap:0.65rem;">
+        <button type="button" class="btn btn--primary" id="qa-confirm-btn">ADD TO CART</button>
+        <button type="button" class="btn btn--outline btn--sm" id="qa-view-full-btn">Full Details</button>
+      </div>
+    `;
+
+    modal.classList.remove("hidden");
+    document.body.classList.add("no-scroll");
+    document.getElementById("close-quick-add-modal")?.focus();
+
+    const errEl = document.getElementById("qa-size-error");
+    body.querySelectorAll("[data-qa-size]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedSize = btn.getAttribute("data-qa-size") || "";
+        if (errEl) errEl.textContent = "";
+        body.querySelectorAll("[data-qa-size]").forEach((b) => {
+          const isMatch = b === btn;
+          b.classList.toggle("is-selected", isMatch);
+          b.setAttribute("aria-pressed", String(isMatch));
+        });
+      });
+    });
+
+    const qtyValEl = document.getElementById("qa-qty-val");
+    document.getElementById("qa-qty-dec")?.addEventListener("click", () => {
+      if (selectedQty > 1) {
+        selectedQty -= 1;
+        if (qtyValEl) qtyValEl.textContent = String(selectedQty);
+      }
+    });
+    document.getElementById("qa-qty-inc")?.addEventListener("click", () => {
+      if (selectedQty < maxQty) {
+        selectedQty += 1;
+        if (qtyValEl) qtyValEl.textContent = String(selectedQty);
+      } else {
+        showToast(
+          typeof product.stockQuantity === "number"
+            ? `Maximum available stock is ${maxQty}.`
+            : `Maximum per-order selection is ${maxQty}.`,
+          true
+        );
+      }
+    });
+
+    document.getElementById("qa-view-full-btn")?.addEventListener("click", () => {
+      closeQuickAddModal();
+      openProductModal(product.id);
+    });
+
+    document.getElementById("qa-confirm-btn")?.addEventListener("click", () => {
+      if (sizes.length > 0 && !sizes.includes(selectedSize)) {
+        if (errEl) errEl.textContent = "Please select an available size first.";
+        showToast("Please select a size before adding to cart.", true);
+        return;
+      }
+      if (selectedQty < 1 || selectedQty > maxQty) {
+        showToast(`Quantity must be between 1 and ${maxQty}.`, true);
+        return;
+      }
+      if (window.Cart.add(product.id, selectedQty, selectedSize)) {
+        closeQuickAddModal();
+      }
+    });
+  }
+
+  function closeQuickAddModal() {
+    document.getElementById("quick-add-modal")?.classList.add("hidden");
+    document.body.classList.remove("no-scroll");
+  }
+
   function renderAboutAndContact() {
     const cfg = window.STORE_CONFIG;
 
@@ -871,46 +1055,33 @@ window.UI = (function () {
     const contactCard = document.getElementById("contact-links-card");
     const meetupCard = document.getElementById("contact-meetup-card");
 
-    const messengerConfigured =
-      cfg.messengerUrl &&
-      cfg.messengerUrl !== "YOUR_FACEBOOK_MESSENGER_LINK" &&
-      /^https?:\/\//i.test(cfg.messengerUrl);
-
     if (contactCard) {
-      const ownerReseller = cfg.ownerReseller || "KelOnSocials969";
+      const storeOwnerName =
+        cfg.storeOwnerName || cfg.ownerReseller || "KelOnSocials969";
       contactCard.innerHTML = `
-        <span class="eyebrow">Direct Channels</span>
-        <h2 style="margin:0.35rem 0 1rem;">Business Contact Links</h2>
+        <span class="eyebrow">Store Information</span>
+        <h2 style="margin:0.35rem 0 1rem;">Mountain Thrifts</h2>
         <div style="display:flex; flex-direction:column; gap:0.85rem;">
           <div>
-            <strong>Owner / Reseller:</strong><br />
-            <span style="font-family:var(--font-mono); font-weight:700; color:var(--forest);">${escapeHtml(ownerReseller)}</span>
+            <strong>Store Owner:</strong><br />
+            <span style="font-family:var(--font-mono); font-weight:700; color:var(--forest);">${escapeHtml(storeOwnerName)}</span>
           </div>
           <div>
-            <strong>Facebook Messenger:</strong><br />
-            ${
-              messengerConfigured
-                ? `<a href="${escapeHtml(cfg.messengerUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn--primary btn--sm" style="margin-top:0.4rem;">Open Messenger</a>`
-                : `<span style="color:var(--text-muted);">Message Mountain Thrifts on Facebook Messenger to confirm orders or request GCash payment.</span>`
-            }
+            <strong>Operating Base:</strong><br />
+            <span>${escapeHtml(cfg.operatingBase || "Bay, Laguna, Philippines")}</span>
           </div>
-          <div>
-            <strong>Instagram:</strong><br />
-            ${
-              cfg.instagramUrl
-                ? `<a href="${escapeHtml(cfg.instagramUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn--outline btn--sm" style="margin-top:0.4rem;">Visit Instagram</a>`
-                : `<span style="color:var(--text-muted);">Instagram handle can be configured in <code>js/config.js</code>.</span>`
-            }
-          </div>
-          <div>
-            <strong>Email &amp; Phone:</strong><br />
-            <span style="color:var(--text-muted);">
-              ${
-                cfg.contactEmail || cfg.contactPhone
-                  ? `${escapeHtml(cfg.contactEmail)} ${escapeHtml(cfg.contactPhone)}`
-                  : "Optional contact details can be set in js/config.js."
-              }
-            </span>
+          ${
+            cfg.contactEmail
+              ? `<div><strong>Email:</strong><br /><span>${escapeHtml(cfg.contactEmail)}</span></div>`
+              : ""
+          }
+          ${
+            cfg.contactPhone
+              ? `<div><strong>Phone:</strong><br /><span>${escapeHtml(cfg.contactPhone)}</span></div>`
+              : ""
+          }
+          <div class="notice-box" style="margin-top:0.35rem; font-size:0.86rem;">
+            Orders, pending delivery fees, and meet-up schedules are reviewed and confirmed by Mountain Thrifts before fulfillment.
           </div>
         </div>
       `;
@@ -1076,6 +1247,28 @@ window.UI = (function () {
         if (e.target.id === "product-modal") closeProductModal();
       });
 
+    // Quick-Add Size Modal
+    document
+      .getElementById("close-quick-add-modal")
+      ?.addEventListener("click", closeQuickAddModal);
+    document
+      .getElementById("quick-add-modal")
+      ?.addEventListener("click", (e) => {
+        if (e.target.id === "quick-add-modal") closeQuickAddModal();
+      });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (!document.getElementById("quick-add-modal")?.classList.contains("hidden")) {
+          closeQuickAddModal();
+        } else if (!document.getElementById("product-modal")?.classList.contains("hidden")) {
+          closeProductModal();
+        } else if (!document.getElementById("cart-drawer-backdrop")?.classList.contains("hidden")) {
+          window.Cart.closeDrawer();
+        }
+      }
+    });
+
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         closeProductModal();
@@ -1197,6 +1390,7 @@ window.UI = (function () {
     window.Cart.init();
     refreshAllViews();
     bindGlobalEvents();
+    window.CustomerAuth?.init();
 
     if (window.SupabaseClient?.isConfigured()) {
       runSupabaseSync();

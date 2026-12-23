@@ -315,6 +315,42 @@ window.SupabaseProducts = (function () {
     return realtimeChannel;
   }
 
+  async function fetchAllOrdersAdmin() {
+    const client = getClientOrThrow();
+    const { data, error } = await client
+      .from("orders")
+      .select("*, order_items(*)")
+      .order("created_at", { ascending: false });
+    if (error) {
+      throw new Error(error.message || "Failed to load orders from Supabase.");
+    }
+    return Array.isArray(data) ? data : [];
+  }
+
+  async function updateOrderAdmin(orderId, updates) {
+    const client = getClientOrThrow();
+    if (!orderId) throw new Error("Missing order ID.");
+    const allowed = {};
+    if (updates.order_status !== undefined) allowed.order_status = updates.order_status;
+    if (updates.payment_status !== undefined) allowed.payment_status = updates.payment_status;
+    if (updates.delivery_fee !== undefined) allowed.delivery_fee = updates.delivery_fee;
+    if (updates.delivery_fee_pending !== undefined) {
+      allowed.delivery_fee_pending = Boolean(updates.delivery_fee_pending);
+    }
+    if (updates.total !== undefined) allowed.total = Number(updates.total);
+
+    const { data, error } = await client
+      .from("orders")
+      .update(allowed)
+      .eq("id", orderId)
+      .select("*, order_items(*)")
+      .single();
+    if (error) {
+      throw new Error(error.message || "Failed to update order.");
+    }
+    return data;
+  }
+
   function unsubscribeRealtime() {
     const client = window.SupabaseClient?.getClient();
     if (client && realtimeChannel) {
@@ -334,6 +370,8 @@ window.SupabaseProducts = (function () {
     fetchStoreSettings,
     applyStoreSettingsToConfig,
     saveStoreSettings,
+    fetchAllOrdersAdmin,
+    updateOrderAdmin,
     subscribeToRealtime,
     unsubscribeRealtime
   };

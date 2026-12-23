@@ -40,7 +40,8 @@ window.Receipt = (function () {
     const ownerReseller = window.STORE_CONFIG?.ownerReseller || "KelOnSocials969";
     const lines = [
       "========================================",
-      "MOUNTAIN THRIFTS — ORDER RECEIPT",
+      "MOUNTAIN THRIFTS — ORDER RECEIPT / ORDER CONFIRMATION",
+      "NOT PROOF OF PAYMENT",
       "WEAR THE CULTURE.",
       `Owner / Reseller: ${ownerReseller}`,
       "========================================",
@@ -102,18 +103,37 @@ window.Receipt = (function () {
       );
     });
 
+    if (order.totals.deliveryFeePending) {
+      lines.push(
+        "",
+        `Product subtotal: ${order.totals.subtotalDisplay || window.formatPHP(order.totals.subtotal)}`,
+        "Delivery fee: Pending — to be confirmed by Mountain Thrifts",
+        "Final payable amount: To be confirmed by Mountain Thrifts",
+        "PROVISIONAL AMOUNT: The final delivery fee and payable amount must be confirmed by Mountain Thrifts before fulfillment. The subtotal shown is provisional and is not the final payable amount."
+      );
+    } else {
+      const feeLabel =
+        order.fulfillment.method === "meetup"
+          ? "Meet-up fee"
+          : order.fulfillment.method === "pickup"
+          ? "Pickup fee"
+          : "Delivery fee";
+      lines.push(
+        "",
+        `Product subtotal: ${order.totals.subtotalDisplay || window.formatPHP(order.totals.subtotal)}`,
+        `${feeLabel}: ${order.totals.feeDisplay}`,
+        `Total amount: ${order.totals.totalDisplay}`
+      );
+    }
+
     lines.push(
-      "",
-      `Subtotal: ${order.totals.subtotalDisplay || window.formatPHP(order.totals.subtotal)}`,
-      `Delivery / Meet-up Fee: ${order.totals.feeDisplay}`,
-      `Total Amount: ${order.totals.totalDisplay}`,
       "",
       "PAYMENT DETAILS:",
       `Payment Method: ${order.payment.methodLabel}`,
       `Payment Status: ${order.payment.status}`,
       `Instructions: ${order.payment.instructions}`,
       "",
-      "NOTE: Static storefront — stock, fees, and schedules are confirmed manually by Mountain Thrifts via Messenger.",
+      "NOTE: This receipt is an ORDER CONFIRMATION and NOT PROOF OF PAYMENT. Stock, fees, payment verification, and schedules are confirmed by Mountain Thrifts before fulfillment.",
       "========================================"
     );
 
@@ -145,18 +165,13 @@ window.Receipt = (function () {
     }
   }
 
-  function isMessengerConfigured() {
-    const url = (window.STORE_CONFIG?.messengerUrl || "").trim();
-    return Boolean(url && url !== "YOUR_FACEBOOK_MESSENGER_LINK" && /^https?:\/\//i.test(url));
-  }
-
   function createAndShow(orderInput) {
     const now = new Date();
     const order = {
       ...orderInput,
-      reference: generateOrderReference(),
-      createdAtText: formatDateTime(now),
-      orderStatus: "Receipt Generated • Awaiting Messenger Submission"
+      reference: orderInput.reference || generateOrderReference(),
+      createdAtText: orderInput.createdAtText || formatDateTime(now),
+      orderStatus: orderInput.orderStatus || "Order Confirmation • Pending Seller Review"
     };
     order.plainText = buildPlainTextReceipt(order);
     activeReceipt = order;
@@ -186,7 +201,6 @@ window.Receipt = (function () {
     }
 
     const o = activeReceipt;
-    const messengerReady = isMessengerConfigured();
 
     let fulfillmentHtml = "";
     if (o.fulfillment.method === "meetup") {
@@ -233,7 +247,7 @@ window.Receipt = (function () {
     root.innerHTML = `
       <div class="receipt-wrapper">
         <div class="notice-box no-print">
-          <strong>Important:</strong> Your order is <strong>not confirmed yet</strong>. This static site does not store orders centrally or reserve stock automatically. Send this receipt to Mountain Thrifts via Messenger so the seller can confirm availability, fees, and schedule.
+          <strong>Order Confirmation (Not Proof of Payment):</strong> Your order has been securely saved under reference <strong>${escapeHtml(o.reference)}</strong>. Final stock confirmation, pending delivery fees, payment verification, and meetup/delivery schedule are confirmed by Mountain Thrifts before fulfillment.
         </div>
 
         <!-- Printable Digital Receipt -->
@@ -243,7 +257,10 @@ window.Receipt = (function () {
               <div class="eyebrow eyebrow--dark">WEAR THE CULTURE.</div>
               <h1 style="font-size:1.75rem; color:var(--white); margin-top:0.25rem;">MOUNTAIN THRIFTS</h1>
               <div style="font-family:var(--font-mono); font-size:0.8rem; color:var(--silver); margin-top:0.2rem;">
-                ORDER RECEIPT &bull; OWNER / RESELLER: ${escapeHtml(window.STORE_CONFIG?.ownerReseller || "KelOnSocials969")}
+                ORDER RECEIPT / ORDER CONFIRMATION &bull; OWNER / RESELLER: ${escapeHtml(window.STORE_CONFIG?.ownerReseller || "KelOnSocials969")}
+              </div>
+              <div style="font-family:var(--font-mono); font-size:0.68rem; color:var(--sage); margin-top:0.25rem;">
+                NOT PROOF OF PAYMENT
               </div>
             </div>
             <div style="text-align:right;">
@@ -286,8 +303,17 @@ window.Receipt = (function () {
                     (item) => `
                   <tr>
                     <td>
-                      <strong>${escapeHtml(item.name)}</strong><br />
-                      <small style="color:var(--text-muted);">${escapeHtml(item.categoryLabel)}</small>
+                      <div style="display:flex; align-items:center; gap:0.6rem;">
+                        ${
+                          item.image
+                            ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" class="receipt-item-thumb" />`
+                            : ""
+                        }
+                        <div>
+                          <strong>${escapeHtml(item.name)}</strong><br />
+                          <small style="color:var(--text-muted);">${escapeHtml(item.categoryLabel)}</small>
+                        </div>
+                      </div>
                     </td>
                     <td>${escapeHtml(item.size || "Confirm via Messenger")}</td>
                     <td>${item.quantity}</td>
@@ -308,21 +334,45 @@ window.Receipt = (function () {
               </tbody>
             </table>
 
-            <div style="margin-top:1rem; max-width:360px; margin-left:auto; display:flex; flex-direction:column; gap:0.45rem;">
+            <div style="margin-top:1rem; max-width:390px; margin-left:auto; display:flex; flex-direction:column; gap:0.45rem;">
               <div class="summary-row">
-                <span>Subtotal</span>
+                <span>Product subtotal</span>
                 <strong style="text-align:right;">${escapeHtml(
                   o.totals.subtotalDisplay || window.formatPHP(o.totals.subtotal)
                 )}</strong>
               </div>
+              ${
+                o.totals.deliveryFeePending
+                  ? `
               <div class="summary-row">
-                <span>Delivery / Meet-up Fee</span>
-                <span>${escapeHtml(o.totals.feeDisplay)}</span>
+                <span>Delivery fee</span>
+                <span style="text-align:right;">Pending — to be confirmed by Mountain Thrifts</span>
               </div>
               <div class="summary-row summary-row--total">
-                <span>Total Amount</span>
-                <span>${escapeHtml(o.totals.totalDisplay)}</span>
+                <span>Final payable amount</span>
+                <span style="text-align:right;">To be confirmed by Mountain Thrifts</span>
               </div>
+              <div class="notice-box" style="margin-top:0.35rem; font-size:0.82rem;">
+                <strong>Provisional Amount Notice:</strong> The final delivery fee and payable amount must be confirmed by Mountain Thrifts before fulfillment. The subtotal shown is provisional and is not the final payable amount.
+              </div>
+              `
+                  : `
+              <div class="summary-row">
+                <span>${escapeHtml(
+                  o.fulfillment.method === "meetup"
+                    ? "Meet-up fee"
+                    : o.fulfillment.method === "pickup"
+                    ? "Pickup fee"
+                    : "Delivery fee"
+                )}</span>
+                <span style="text-align:right;">${escapeHtml(o.totals.feeDisplay)}</span>
+              </div>
+              <div class="summary-row summary-row--total">
+                <span>Total amount</span>
+                <span style="text-align:right;">${escapeHtml(o.totals.totalDisplay)}</span>
+              </div>
+              `
+              }
             </div>
           </div>
 
@@ -338,24 +388,25 @@ window.Receipt = (function () {
           </div>
         </article>
 
-        <!-- Messenger Handoff & Receipt Actions -->
+        <!-- Receipt Actions (No External Social Links) -->
         <section class="messenger-panel no-print">
           <div>
-            <span class="eyebrow eyebrow--dark">Final Step / Manual Send Required</span>
-            <h2 style="color:var(--white); margin-top:0.35rem;">Send Your Order to Mountain Thrifts</h2>
+            <span class="eyebrow eyebrow--dark">Save Your Order Confirmation</span>
+            <h2 style="color:var(--white); margin-top:0.35rem;">Keep Reference ${escapeHtml(o.reference)}</h2>
             <p style="color:#d5dad3; margin:0.45rem 0 0; font-size:0.93rem;">
-              Browsers cannot automatically send messages to Facebook Messenger. Click below to copy your full receipt and open our Messenger chat, then paste and press <strong>SEND</strong>.
+              Copy, download, share, or print this order confirmation for your records. This document is <strong>NOT proof of payment</strong>.
             </p>
           </div>
 
-          <div id="messenger-feedback" class="notice-box notice-box--dark hidden"></div>
-
           <div class="receipt-actions-row">
-            <button type="button" class="btn btn--primary" id="send-messenger-btn">
-              SEND ORDER THROUGH MESSENGER
+            <button type="button" class="btn btn--primary" id="copy-ref-btn">
+              Copy Order Reference
             </button>
             <button type="button" class="btn btn--outline-light" id="copy-receipt-btn">
               Copy Receipt Text
+            </button>
+            <button type="button" class="btn btn--outline-light" id="download-receipt-btn">
+              Download (.txt)
             </button>
             <button type="button" class="btn btn--outline-light" id="share-receipt-btn">
               Share Receipt
@@ -383,46 +434,26 @@ window.Receipt = (function () {
       </div>
     `;
 
-    const feedbackEl = document.getElementById("messenger-feedback");
+    document.getElementById("copy-ref-btn")?.addEventListener("click", async () => {
+      const ok = await copyText(o.reference);
+      window.UI?.showToast(
+        ok ? `Copied reference ${o.reference}` : "Unable to copy reference.",
+        !ok
+      );
+    });
 
-    document
-      .getElementById("send-messenger-btn")
-      ?.addEventListener("click", async () => {
-        const copied = await copyText(o.plainText);
-        const isMeetup = o.fulfillment.method === "meetup";
-        const instructionText = isMeetup
-          ? "Your order details have been copied. Paste them into our Messenger conversation to confirm your order and preferred meetup schedule."
-          : "Your order receipt has been copied. Paste it into our Messenger conversation and press SEND.";
-
-        if (!isMessengerConfigured()) {
-          if (feedbackEl) {
-            feedbackEl.classList.remove("hidden");
-            feedbackEl.innerHTML = copied
-              ? `<strong>Receipt Copied!</strong> Open Mountain Thrifts on Facebook Messenger, paste your receipt text, and press <strong>SEND</strong>.`
-              : `Please copy your receipt text below and send it to Mountain Thrifts on Facebook Messenger.`;
-          }
-          window.UI?.showToast(
-            copied
-              ? "Receipt copied! Paste it into Mountain Thrifts Messenger."
-              : "Copy your receipt text below and send via Messenger."
-          );
-          return;
-        }
-
-        if (feedbackEl) {
-          feedbackEl.classList.remove("hidden");
-          feedbackEl.innerHTML = copied
-            ? `<strong>${escapeHtml(instructionText)}</strong>`
-            : `We opened Messenger, but clipboard access was blocked. Open "View / Manually Copy Formatted Receipt Text" below, copy it, and paste it in Messenger.`;
-        }
-
-        window.open(window.STORE_CONFIG.messengerUrl, "_blank", "noopener,noreferrer");
-        window.UI?.showToast(
-          copied
-            ? "Receipt copied! Paste it into Messenger and press SEND."
-            : "Messenger opened. Copy the receipt text manually below."
-        );
-      });
+    document.getElementById("download-receipt-btn")?.addEventListener("click", () => {
+      const blob = new Blob([o.plainText], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `mountain-thrifts-${o.reference}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      window.UI?.showToast(`Downloaded ${o.reference} receipt.`);
+    });
 
     document
       .getElementById("copy-receipt-btn")

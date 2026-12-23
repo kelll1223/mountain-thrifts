@@ -68,3 +68,69 @@ If you previously saved prices/stocks/settings in the old localStorage Admin (`m
 - Never add `SUPABASE_SERVICE_ROLE_KEY` to `js/config.js` or any file inside the repo.
 - `vercel.json` already adds `X-Robots-Tag: noindex, nofollow` on `/admin(.*)` to keep your private admin URL out of search engines.
 - In Supabase **Authentication → URL Configuration**, add `https://mountain-thrifts.vercel.app` to **Site URL** and **Redirect URLs**.
+
+---
+
+## Mountain Thrifts 2.1 — Customer Checkout Authentication & Verified Orders
+
+### 1. Migration Execution Order
+Run SQL files in **Supabase Dashboard → SQL Editor** strictly in this order (never skip ahead):
+1. `supabase/migrations/001_initial_schema_and_rls.sql` *(already applied in 2.0)*
+2. `supabase/migrations/002_storage_product_images.sql` *(already applied in 2.0)*
+3. `supabase/seed/001_seed_initial_catalog.sql` *(already applied in 2.0)*
+4. **FIRST (2.1):** `supabase/migrations/003_customer_checkout_auth.sql`
+   - Adds `public.customer_profiles`, `public.orders` (with `delivery_fee_pending BOOLEAN NOT NULL DEFAULT FALSE`), `public.order_items`, least-privilege `GRANT`s, RLS policies, and `public.create_verified_order(...)`.
+   - Enforces actual Bay, Laguna `store_settings` (delivery `enabled`, `cashOnDeliveryEnabled`, 15 barangays, nullable fee → `delivery_fee_pending = TRUE`; meetup `enabled`, `cashEnabled`, `₱0.00` fee; pickup disabled; `gcash_enabled`).
+   - Safe re-run guards (`CREATE TABLE IF NOT EXISTS`, `ADD COLUMN IF NOT EXISTS`, compatibility `UPDATE`) preserve any existing rows.
+   - Keeps `public.admin_users`, `public.is_admin()`, `public.products`, and `public.store_settings` untouched.
+5. **SECOND (2.1):** `supabase/tests/rls_customer_checkout_verification.sql`
+   - Verify RLS is enabled on all 6 tables, `anon` is blocked, non-admin customers cannot escalate, update orders/products, or read foreign customer data.
+   - Optionally uncomment Section 5 with a verified test user UUID and priced product ID inside `BEGIN ... ROLLBACK` to test fee/fulfillment/pricing rules without leaving test orders behind.
+
+### 2. Enable Public Customer Signups (ONLY After Steps 4 & 5 Pass)
+Go to **Authentication → Sign In / Providers → Email**:
+- Turn **Allow new users to sign up** → **ON**
+- Keep **Confirm email** → **ON** (required; `create_verified_order()` rejects unverified accounts)
+- Keep **Secure email change** → **ON**
+- Review **Authentication → Rate Limits & Bot Protection** (adjust signup/email limits; optionally configure Cloudflare Turnstile CAPTCHA).
+
+> **Admin Isolation Check:** Confirm your owner UUID remains the sole entry in `public.admin_users`. New customers are NEVER inserted into `public.admin_users` and always get `public.is_admin() = false`.
+
+### 3. Custom SMTP Setup (Required for Reliable Public Email Verification)
+Supabase's built-in email sender is strictly rate-limited and intended only for initial development. Before opening public signups:
+1. Choose a transactional email provider (e.g., **Resend**, **Brevo**, **Postmark**, or **SendGrid**) and verify your sending domain (SPF & DKIM DNS records).
+2. In Supabase Dashboard, go to **Project Settings → Authentication → SMTP Settings**.
+3. Enable **Custom SMTP** and enter your provider's Host, Port (typically `587` or `465`), Sender Email, Sender Name (`Mountain Thrifts`), Username, and API/SMTP Password.
+4. **Never** commit SMTP credentials or paste passwords into frontend JavaScript, GitHub, or chat.
+
+### 4. Authentication Redirect URLs
+Go to **Authentication → URL Configuration**:
+- **Site URL:** `https://mountain-thrifts.vercel.app`
+- **Redirect URLs:** add all of:
+  - `https://mountain-thrifts.vercel.app`
+  - `https://mountain-thrifts.vercel.app/**`
+  - `http://localhost:8080`
+  - `http://localhost:8080/**`
+
+### 5. Local Testing Server
+From the project root:
+```bash
+python -m http.server 8080
+```
+Open:
+- Customer storefront: `http://localhost:8080/`
+- Private Owner Admin: `http://localhost:8080/admin.html`
+
+### 6. Customer Signup & Order Receipt Testing Checklist
+1. Open `/` without signing in; browse categories and add a priced, available item to cart.
+2. Click **Proceed to Checkout** → verify customer Sign In / Create Account screen appears (zero admin links) and cart count is preserved.
+3. Register a test customer account (8+ chars, letters + numbers) → verify email verification screen appears.
+4. Click the confirmation link in the test inbox → sign in → confirm checkout resumes with cart intact.
+5. Submit a **Delivery** order (Bay, Laguna barangay, `fee: null`) → confirm receipt shows `ORDER RECEIPT / ORDER CONFIRMATION`, `NOT PROOF OF PAYMENT`, `Delivery fee: To be confirmed via Messenger`, `Final payable amount: To be confirmed by Mountain Thrifts`, and the provisional notice.
+6. Submit a **Meet-up** order (`Bay, Laguna Public Meet-up Point`, `fee: 0`) → confirm receipt shows `₱0.00 (Meet-up)` and calculated total.
+7. Delete any real test orders created outside `ROLLBACK` before announcing launch.
+
+### 7. Rollback & Backup Considerations
+- Production `main` stays at commit **`1ec8092`** (Mountain Thrifts 2.0) until you approve merging `feature/customer-checkout-auth`.
+- Pre-Supabase backup branch **`backup/pre-supabase-2.0`** stays intact at commit **`f966466`**.
+- Migration `003` is **additive and non-destructive** — it does not drop, truncate, or modify `products`, `store_settings`, or `admin_users`. If you need to pause customer signups quickly, toggle **Allow new users to sign up → OFF** in Supabase Dashboard without losing any data.

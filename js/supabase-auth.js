@@ -130,11 +130,162 @@ window.SupabaseAuth = (function () {
     };
   }
 
+  function isEmailVerified(user) {
+    return Boolean(user && user.email_confirmed_at);
+  }
+
+  async function signUpCustomer({ firstName, lastName, email, password, redirectTo }) {
+    const client = getClientOrThrow();
+    const cleanEmail = String(email || "").trim().toLowerCase();
+    const cleanFirst = String(firstName || "").trim();
+    const cleanLast = String(lastName || "").trim();
+
+    const { data, error } = await client.auth.signUp({
+      email: cleanEmail,
+      password: String(password || ""),
+      options: {
+        emailRedirectTo: redirectTo || window.location.origin + window.location.pathname,
+        data: {
+          first_name: cleanFirst,
+          last_name: cleanLast
+        }
+      }
+    });
+
+    if (error) {
+      return { user: null, session: null, alreadyExists: false, error: error.message || "Sign-up failed." };
+    }
+
+    // Supabase returns an empty identities array when email confirmation is ON and the email already exists
+    const identities = data?.user?.identities;
+    if (Array.isArray(identities) && identities.length === 0) {
+      return {
+        user: null,
+        session: null,
+        alreadyExists: true,
+        error: "An account with this email is already registered. Please sign in or reset your password."
+      };
+    }
+
+    return {
+      user: data?.user || null,
+      session: data?.session || null,
+      alreadyExists: false,
+      error: null
+    };
+  }
+
+  async function resendVerificationEmail(email, redirectTo) {
+    const client = getClientOrThrow();
+    const { error } = await client.auth.resend({
+      type: "signup",
+      email: String(email || "").trim().toLowerCase(),
+      options: {
+        emailRedirectTo: redirectTo || window.location.origin + window.location.pathname
+      }
+    });
+    return { error: error ? error.message : null };
+  }
+
+  async function sendPasswordReset(email, redirectTo) {
+    const client = getClientOrThrow();
+    const { error } = await client.auth.resetPasswordForEmail(
+      String(email || "").trim().toLowerCase(),
+      {
+        redirectTo: redirectTo || window.location.origin + window.location.pathname
+      }
+    );
+    return { error: error ? error.message : null };
+  }
+
+  async function updatePassword(newPassword) {
+    const client = getClientOrThrow();
+    const { data, error } = await client.auth.updateUser({
+      password: String(newPassword || "")
+    });
+    return { user: data?.user || null, error: error ? error.message : null };
+  }
+
+  async function refreshUser() {
+    const client = window.SupabaseClient?.getClient();
+    if (!client) return null;
+    try {
+      await client.auth.refreshSession();
+    } catch {}
+    const { data, error } = await client.auth.getUser();
+    if (error) return null;
+    return data?.user || null;
+  }
+
+  async function getCustomerProfile() {
+    const client = window.SupabaseClient?.getClient();
+    if (!client) return null;
+    const user = await getUser();
+    if (!user) return null;
+    const { data, error } = await client
+      .from("customer_profiles")
+      .select("id, first_name, last_name, phone, created_at, updated_at")
+      .eq("id", user.id)
+      .maybeSingle();
+    if (error) return null;
+    return data || null;
+  }
+
+  async function upsertCustomerProfile({ firstName, lastName, phone }) {
+    const client = getClientOrThrow();
+    const user = await getUser();
+    if (!user) throw new Error("Not signed in.");
+    const { data, error } = await client
+      .from("customer_profiles")
+      .upsert(
+        {
+          id: user.id,
+          first_name: String(firstName || "").trim(),
+          last_name: String(lastName || "").trim(),
+          phone: String(phone || "").trim()
+        },
+        { onConflict: "id" }
+      )
+      .select()
+      .single();
+    if (error) throw new Error(error.message || "Unable to save profile.");
+    return data;
+  }
+
+  async function createVerifiedOrder(payload) {
+    const client = getClientOrThrow();
+    const { data, error } = await client.rpc("create_verified_order", {
+      p_customer_name: payload.customerName,
+      p_customer_phone: payload.customerPhone,
+      p_customer_notes: payload.customerNotes || "",
+      p_fulfillment_method: payload.fulfillmentMethod,
+      p_delivery_barangay: payload.deliveryBarangay || "",
+      p_delivery_address: payload.deliveryAddress || "",
+      p_meetup_location: payload.meetupLocation || "",
+      p_meetup_schedule: payload.meetupSchedule || "",
+      p_payment_method: payload.paymentMethod,
+      p_items: payload.items
+    });
+    if (error) {
+      throw new Error(error.message || "Order could not be placed. Please try again.");
+    }
+    return data;
+  }
+
   return {
     signIn,
     signOut,
     getSession,
     getUser,
+    refreshUser,
+    isEmailVerified,
+    signUpCustomer,
+    resendVerificationEmail,
+    sendPasswordReset,
+    updatePassword,
+    getCustomerProfile,
+    upsertCustomerProfile,
+    createVerifiedOrder,
     verifyAdminAccess,
     onAuthStateChange
   };

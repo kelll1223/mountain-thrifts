@@ -274,6 +274,14 @@
   .admin-product-controls {
     grid-template-columns: 1fr;
   }
+
+  .header-customer-area {
+    display: none;
+  }
+
+  .auth-card {
+    padding: 1.35rem 1.1rem;
+  }
 }
 
 @media (max-width: 380px) {
