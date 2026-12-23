@@ -382,17 +382,41 @@
  * VINTAGE THRIFT / ZINE ALIGNMENT & ORDER MANAGEMENT STYLES (ADMIN 2.1)
  * -------------------------------------------------------------------------- */
 .admin-body {
-  background-color: var(--paper, #f1e9d9);
+  background-color: var(--paper, #efe7d6);
   background-image:
-    radial-gradient(ellipse at 15% 15%, rgba(197, 166, 108, 0.13), transparent 45%),
-    radial-gradient(ellipse at 85% 80%, rgba(138, 149, 109, 0.11), transparent 45%),
-    radial-gradient(rgba(37, 37, 33, 0.035) 1px, transparent 0);
-  background-size: 100% 100%, 100% 100%, 24px 24px;
+    radial-gradient(ellipse at 14% 14%, rgba(197, 158, 89, 0.15), transparent 44%),
+    radial-gradient(ellipse at 86% 82%, rgba(110, 126, 87, 0.12), transparent 44%),
+    radial-gradient(rgba(30, 32, 29, 0.04) 1px, transparent 0);
+  background-size: 100% 100%, 100% 100%, 22px 22px;
+  font-family: var(--font-body);
+  color: var(--text-main);
+}
+
+.admin-sidebar {
+  background-color: var(--black, #1e201d);
+  border-right: 2px solid var(--ochre, #c59e59);
+}
+
+.admin-nav-btn {
+  font-family: var(--font-body);
+  font-weight: 600;
+}
+
+.admin-nav-btn.is-active {
+  background-color: var(--forest, #2d523e);
+  border-color: var(--ochre, #c59e59);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45);
 }
 
 .admin-topbar {
-  background-color: var(--ivory, #faf5e9);
-  border-bottom: 1.5px solid rgba(37, 37, 33, 0.18);
+  background-color: rgba(250, 244, 232, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 2px solid var(--black, #1e201d);
+}
+
+.admin-topbar strong {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
 }
 
 .admin-kpi-card,
@@ -400,26 +424,30 @@
 .admin-upload-box,
 .admin-slot-tile,
 .admin-photo-card {
-  background-color: var(--ivory, #faf5e9);
+  background-color: var(--ivory, #faf4e8);
+  border: 1.5px solid rgba(30, 32, 29, 0.22);
+  box-shadow: 3px 3px 0 rgba(30, 32, 29, 0.1);
+}
+
+.admin-kpi-value {
+  font-family: var(--font-display);
+  font-size: 1.95rem;
+}
+
+.admin-table th {
+  background-color: var(--sand, #e5d9c3);
+  color: var(--black, #1e201d);
+  border-bottom: 1.5px solid rgba(30, 32, 29, 0.24);
 }
 
 .admin-auth-screen {
-  background: linear-gradient(155deg, #242522 0%, #2f3b32 58%, #355b46 100%);
+  background: linear-gradient(155deg, #1e201d 0%, #2b382f 56%, #2d523e 100%);
 }
 
 .admin-auth-card {
-  border: 2px solid var(--black);
-  box-shadow: 6px 6px 0 rgba(197, 166, 108, 0.45);
-}
-
-.admin-kpi-card {
-  border: 1.5px solid rgba(37, 37, 33, 0.18);
-  box-shadow: 3px 3px 0 rgba(36, 37, 34, 0.08);
-}
-
-.admin-table-wrap {
-  border: 1.5px solid rgba(37, 37, 33, 0.2);
-  box-shadow: 3px 3px 0 rgba(36, 37, 34, 0.06);
+  background-color: var(--ivory, #faf4e8);
+  border: 2px solid var(--black, #1e201d);
+  box-shadow: 6px 6px 0 rgba(197, 158, 89, 0.55);
 }
 
 .admin-order-status {
