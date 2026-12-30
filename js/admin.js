@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * MOUNTAIN THRIFTS 2.0 — PRIVATE OWNER ADMIN DASHBOARD (admin.html)
+ * TALAHEAVEN-FITS 2.1 — PRIVATE OWNER ADMIN DASHBOARD (admin.html)
  * ============================================================================
  * Powered by Supabase Auth + Row Level Security + Supabase Storage + Realtime.
  * Zero hardcoded credentials, zero public registration, zero secret keys.
@@ -187,7 +187,7 @@
               </svg>
             </span>
             <div>
-              <div class="brand-name" style="color:var(--black);">MOUNTAIN THRIFTS</div>
+              <div class="brand-name" style="color:var(--black);">TALAHEAVEN-FITS</div>
               <div class="brand-slogan" style="color:var(--moss);">PRIVATE OWNER ADMIN 2.0</div>
             </div>
           </div>
@@ -229,7 +229,7 @@
               </svg>
             </span>
             <div>
-              <div class="brand-name" style="color:var(--black);">MOUNTAIN THRIFTS</div>
+              <div class="brand-name" style="color:var(--black);">TALAHEAVEN-FITS</div>
               <div class="brand-slogan" style="color:var(--moss);">PRIVATE OWNER ADMIN</div>
             </div>
           </div>
@@ -299,7 +299,7 @@
       state.user = check.user;
       state.role = check.role;
       state.authError = "";
-      showToast("Signed in to Mountain Thrifts Admin.");
+      showToast("Signed in to Talaheaven-Fits Admin.");
       await refreshDashboardData();
       window.SupabaseProducts.subscribeToRealtime({
         onProductsChange: () => refreshDashboardData(),
@@ -1110,7 +1110,7 @@
               </svg>
             </span>
             <div>
-              <div class="brand-name" style="font-size:0.88rem;">MOUNTAIN THRIFTS</div>
+              <div class="brand-name" style="font-size:0.88rem;">TALAHEAVEN-FITS</div>
               <div class="brand-slogan" style="font-size:0.6rem;">PRIVATE ADMIN 2.1</div>
             </div>
           </div>
@@ -1508,7 +1508,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `mountain-thrifts-local-backup-${Date.now()}.json`;
+      a.download = `talaheaven-fits-local-backup-${Date.now()}.json`;
       a.click();
       URL.revokeObjectURL(url);
       showToast("Downloaded local backup JSON.");

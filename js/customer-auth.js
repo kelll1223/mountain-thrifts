@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * MOUNTAIN THRIFTS 2.1 — CUSTOMER AUTHENTICATION (SIGN IN / SIGN UP)
+ * TALAHEAVEN-FITS 2.1 — CUSTOMER AUTHENTICATION (SIGN IN / SIGN UP)
  * ============================================================================
  * Customer-only auth flow before checkout. Zero admin links, zero admin login,
  * zero public role selection. Preserves shopping cart across sign-in/sign-up.
@@ -349,7 +349,7 @@ window.CustomerAuth = (function () {
         <span class="eyebrow">Customer Account</span>
         <h1 class="auth-title">Create Account</h1>
         <p class="auth-subtitle">
-          Create your Mountain Thrifts account to verify your email and complete checkout.
+          Create your Talaheaven-Fits account to verify your email and complete checkout.
         </p>
         <div class="auth-tabs" role="tablist">
           <button type="button" class="auth-tab" data-auth-tab="signin" role="tab" aria-selected="false">Sign In</button>
@@ -379,7 +379,7 @@ window.CustomerAuth = (function () {
           </button>
         </form>
         <p class="auth-privacy-note">
-          <strong>Privacy Notice:</strong> We collect only your name, email, and checkout contact/delivery details to process and confirm your Mountain Thrifts orders. We never sell your personal information.
+          <strong>Privacy Notice:</strong> We collect only your name, email, and checkout contact/delivery details to process and confirm your Talaheaven-Fits orders. We never sell your personal information.
         </p>
       `;
     } else {
@@ -387,7 +387,7 @@ window.CustomerAuth = (function () {
         <span class="eyebrow">Checkout Access</span>
         <h1 class="auth-title">Sign In to Continue</h1>
         <p class="auth-subtitle">
-          Sign in with your customer account or create one to complete your Mountain Thrifts order.
+          Sign in with your customer account or create one to complete your Talaheaven-Fits order.
         </p>
         <div class="auth-tabs" role="tablist">
           <button type="button" class="auth-tab is-active" data-auth-tab="signin" role="tab" aria-selected="true">Sign In</button>

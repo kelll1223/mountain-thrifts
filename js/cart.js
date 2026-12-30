@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * MOUNTAIN THRIFTS — SHOPPING CART MODULE
+ * TALAHEAVEN-FITS — SHOPPING CART MODULE
  * ============================================================================
  * Persists only { id, size, quantity } in localStorage (no personal data).
  * Validates every operation against product availability and stock limits.

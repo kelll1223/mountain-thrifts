@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * MOUNTAIN THRIFTS — ORDER RECEIPT & MESSENGER HANDOFF MODULE
+ * TALAHEAVEN-FITS — ORDER RECEIPT MODULE
  * ============================================================================
  * Generates printable, shareable digital receipts and formats the complete
  * order + Laguna meet-up/delivery summary for Facebook Messenger handoff.
@@ -40,7 +40,7 @@ window.Receipt = (function () {
     const ownerReseller = window.STORE_CONFIG?.ownerReseller || "KelOnSocials969";
     const lines = [
       "========================================",
-      "MOUNTAIN THRIFTS — ORDER RECEIPT / ORDER CONFIRMATION",
+      "TALAHEAVEN-FITS — ORDER RECEIPT / ORDER CONFIRMATION",
       "NOT PROOF OF PAYMENT",
       "WEAR THE CULTURE.",
       `Owner / Reseller: ${ownerReseller}`,
@@ -107,9 +107,9 @@ window.Receipt = (function () {
       lines.push(
         "",
         `Product subtotal: ${order.totals.subtotalDisplay || window.formatPHP(order.totals.subtotal)}`,
-        "Delivery fee: Pending — to be confirmed by Mountain Thrifts",
-        "Final payable amount: To be confirmed by Mountain Thrifts",
-        "PROVISIONAL AMOUNT: The final delivery fee and payable amount must be confirmed by Mountain Thrifts before fulfillment. The subtotal shown is provisional and is not the final payable amount."
+        "Delivery fee: Pending — to be confirmed by Talaheaven-Fits",
+        "Final payable amount: To be confirmed by Talaheaven-Fits",
+        "PROVISIONAL AMOUNT: The final delivery fee and payable amount must be confirmed by Talaheaven-Fits before fulfillment. The subtotal shown is provisional and is not the final payable amount."
       );
     } else {
       const feeLabel =
@@ -133,7 +133,7 @@ window.Receipt = (function () {
       `Payment Status: ${order.payment.status}`,
       `Instructions: ${order.payment.instructions}`,
       "",
-      "NOTE: This receipt is an ORDER CONFIRMATION and NOT PROOF OF PAYMENT. Stock, fees, payment verification, and schedules are confirmed by Mountain Thrifts before fulfillment.",
+      "NOTE: This receipt is an ORDER CONFIRMATION and NOT PROOF OF PAYMENT. Stock, fees, payment verification, and schedules are confirmed by Talaheaven-Fits before fulfillment.",
       "========================================"
     );
 
@@ -247,7 +247,7 @@ window.Receipt = (function () {
     root.innerHTML = `
       <div class="receipt-wrapper">
         <div class="notice-box no-print">
-          <strong>Order Confirmation (Not Proof of Payment):</strong> Your order has been securely saved under reference <strong>${escapeHtml(o.reference)}</strong>. Final stock confirmation, pending delivery fees, payment verification, and meetup/delivery schedule are confirmed by Mountain Thrifts before fulfillment.
+          <strong>Order Confirmation (Not Proof of Payment):</strong> Your order has been securely saved under reference <strong>${escapeHtml(o.reference)}</strong>. Final stock confirmation, pending delivery fees, payment verification, and meetup/delivery schedule are confirmed by Talaheaven-Fits before fulfillment.
         </div>
 
         <!-- Printable Digital Receipt -->
@@ -255,7 +255,7 @@ window.Receipt = (function () {
           <div class="receipt-header">
             <div>
               <div class="eyebrow eyebrow--dark">WEAR THE CULTURE.</div>
-              <h1 style="font-size:1.75rem; color:var(--white); margin-top:0.25rem;">MOUNTAIN THRIFTS</h1>
+              <h1 style="font-size:1.75rem; color:var(--white); margin-top:0.25rem;">TALAHEAVEN-FITS</h1>
               <div style="font-family:var(--font-mono); font-size:0.8rem; color:var(--silver); margin-top:0.2rem;">
                 ORDER RECEIPT / ORDER CONFIRMATION &bull; OWNER / RESELLER: ${escapeHtml(window.STORE_CONFIG?.ownerReseller || "KelOnSocials969")}
               </div>
@@ -346,14 +346,14 @@ window.Receipt = (function () {
                   ? `
               <div class="summary-row">
                 <span>Delivery fee</span>
-                <span style="text-align:right;">Pending — to be confirmed by Mountain Thrifts</span>
+                <span style="text-align:right;">Pending — to be confirmed by Talaheaven-Fits</span>
               </div>
               <div class="summary-row summary-row--total">
                 <span>Final payable amount</span>
-                <span style="text-align:right;">To be confirmed by Mountain Thrifts</span>
+                <span style="text-align:right;">To be confirmed by Talaheaven-Fits</span>
               </div>
               <div class="notice-box" style="margin-top:0.35rem; font-size:0.82rem;">
-                <strong>Provisional Amount Notice:</strong> The final delivery fee and payable amount must be confirmed by Mountain Thrifts before fulfillment. The subtotal shown is provisional and is not the final payable amount.
+                <strong>Provisional Amount Notice:</strong> The final delivery fee and payable amount must be confirmed by Talaheaven-Fits before fulfillment. The subtotal shown is provisional and is not the final payable amount.
               </div>
               `
                   : `
@@ -447,7 +447,7 @@ window.Receipt = (function () {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `mountain-thrifts-${o.reference}.txt`;
+      a.download = `talaheaven-fits-${o.reference}.txt`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -481,7 +481,7 @@ window.Receipt = (function () {
         if (navigator.share) {
           try {
             await navigator.share({
-              title: `Mountain Thrifts Receipt (${o.reference})`,
+              title: `Talaheaven-Fits Receipt (${o.reference})`,
               text: o.plainText
             });
             return;

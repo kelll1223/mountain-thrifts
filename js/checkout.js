@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * MOUNTAIN THRIFTS — 5-STEP GUEST CHECKOUT MODULE
+ * TALAHEAVEN-FITS — 5-STEP CHECKOUT MODULE
  * ============================================================================
  * Supports:
  * 1. Order Summary
@@ -202,8 +202,8 @@ window.Checkout = (function () {
         fee: null,
         deliveryFeePending: true,
         totalIsProvisional: true,
-        feeDisplay: "Pending — to be confirmed by Mountain Thrifts",
-        totalDisplay: "To be confirmed by Mountain Thrifts"
+        feeDisplay: "Pending — to be confirmed by Talaheaven-Fits",
+        totalDisplay: "To be confirmed by Talaheaven-Fits"
       };
     }
 
@@ -445,12 +445,12 @@ window.Checkout = (function () {
         ${
           totals.deliveryFeePending
             ? `<div class="notice-box" style="font-size:0.78rem;">
-                <strong>Provisional Amount:</strong> Product subtotal excludes the delivery fee and is <strong>not</strong> the final payable total. Mountain Thrifts will confirm the exact fee before fulfillment.
+                <strong>Provisional Amount:</strong> Product subtotal excludes the delivery fee and is <strong>not</strong> the final payable total. Talaheaven-Fits will confirm the exact fee before fulfillment.
               </div>`
             : ""
         }
         <div class="notice-box" style="font-size:0.8rem;">
-          Verified account checkout — product totals are verified from our live catalog. Pending delivery fees and schedules are confirmed by Mountain Thrifts before fulfillment.
+          Verified account checkout — product totals are verified from our live catalog. Pending delivery fees and schedules are confirmed by Talaheaven-Fits before fulfillment.
         </div>
       </aside>
     `;
@@ -646,7 +646,7 @@ window.Checkout = (function () {
         const feeText =
           typeof f.delivery.fee === "number"
             ? window.formatPHP(f.delivery.fee)
-            : "Pending — to be confirmed by Mountain Thrifts";
+            : "Pending — to be confirmed by Talaheaven-Fits";
         detailSection = `
           <div class="notice-box">
             <strong>Delivery Fee:</strong> ${escapeHtml(feeText)}<br />
@@ -770,7 +770,7 @@ window.Checkout = (function () {
           state.payment.method === "gcash" && gcash.enabled
             ? `
           <div class="gcash-box">
-            <img src="${escapeHtml(gcash.qrImage)}" alt="Mountain Thrifts GCash QR Code" class="gcash-qr" />
+            <img src="${escapeHtml(gcash.qrImage)}" alt="Talaheaven-Fits GCash QR Code" class="gcash-qr" />
             <div style="display:flex; flex-direction:column; gap:0.5rem;">
               <strong style="font-family:var(--font-display); font-size:1.05rem;">Official GCash Account</strong>
               ${
@@ -795,7 +795,7 @@ window.Checkout = (function () {
             <strong>Cash Payment Instructions:</strong><br />
             ${
               state.payment.method === "cash_meetup"
-                ? "Prepare exact cash when meeting Mountain Thrifts at the seller-confirmed meet-up point."
+                ? "Prepare exact cash when meeting Talaheaven-Fits at the seller-confirmed meet-up point."
                 : state.payment.method === "cash_delivery"
                 ? "Pay in cash directly upon delivery (Cash on Delivery) once the rider or courier arrives."
                 : "Pay in cash upon picking up your items at the seller-confirmed pickup time."
@@ -864,7 +864,7 @@ window.Checkout = (function () {
             ${
               totals.deliveryFeePending
                 ? `<strong>${escapeHtml(chosenPay?.title || "Cash")}</strong> &bull; Product Subtotal: ${escapeHtml(totals.subtotalDisplay)}<br />
-                   <small style="color:var(--text-muted);">Delivery Fee: Pending — to be confirmed by Mountain Thrifts &bull; Final Payable Amount: To be confirmed by Mountain Thrifts</small>`
+                   <small style="color:var(--text-muted);">Delivery Fee: Pending — to be confirmed by Talaheaven-Fits &bull; Final Payable Amount: To be confirmed by Talaheaven-Fits</small>`
                 : `<strong>${escapeHtml(chosenPay?.title || "Cash")}</strong> &bull; ${escapeHtml(totals.totalDisplay)}`
             }
           </div>
@@ -1119,9 +1119,9 @@ window.Checkout = (function () {
       totalIsProvisional,
       provisionalTotal: serverTotal,
       feeDisplay: deliveryFeePending
-        ? "Pending — to be confirmed by Mountain Thrifts"
+        ? "Pending — to be confirmed by Talaheaven-Fits"
         : serverFee === null
-        ? "Pending — to be confirmed by Mountain Thrifts"
+        ? "Pending — to be confirmed by Talaheaven-Fits"
         : serverFee === 0
         ? `₱0.00 (${
             dbOrder.fulfillment_method === "meetup"
@@ -1132,7 +1132,7 @@ window.Checkout = (function () {
           })`
         : window.formatPHP(serverFee),
       totalDisplay: deliveryFeePending
-        ? "To be confirmed by Mountain Thrifts"
+        ? "To be confirmed by Talaheaven-Fits"
         : allUnpriced
         ? "To be confirmed via Messenger"
         : hasUnpriced
@@ -1180,7 +1180,7 @@ window.Checkout = (function () {
         methodLabel: "Cash upon Meet-up",
         status: "Unpaid — Pay Cash at Meet-up",
         instructions:
-          "Prepare exact cash for the confirmed meet-up schedule with Mountain Thrifts."
+          "Prepare exact cash for the confirmed meet-up schedule with Talaheaven-Fits."
       },
       cash_delivery: {
         methodLabel: "Cash on Delivery",

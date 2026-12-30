@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * MOUNTAIN THRIFTS 2.0 — SUPABASE CLIENT INITIALIZER
+ * TALAHEAVEN-FITS 2.1 — SUPABASE CLIENT INITIALIZER
  * ============================================================================
  * Reads Project URL and Publishable Key from window.__SUPABASE_ENV__ (optional
  * runtime override) or window.STORE_CONFIG.supabase.

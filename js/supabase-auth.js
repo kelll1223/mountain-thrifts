@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * MOUNTAIN THRIFTS 2.0 — SUPABASE AUTHENTICATION & ADMIN AUTHORIZATION
+ * TALAHEAVEN-FITS 2.1 — SUPABASE AUTHENTICATION & ADMIN AUTHORIZATION
  * ============================================================================
  * Authentication alone does NOT grant admin access. Every admin session is
  * independently verified against public.admin_users and public.is_admin().

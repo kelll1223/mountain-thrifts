@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * MOUNTAIN THRIFTS — CENTRALIZED STORE CONFIGURATION
+ * TALAHEAVEN-FITS — CENTRALIZED STORE CONFIGURATION
  * ============================================================================
  * Edit this file to update your Messenger link, Instagram, GCash details,
  * Local Meet-up locations (Bay, Los Baños, Calauan, etc.), Delivery rules,
@@ -13,7 +13,7 @@
  */
 
 window.STORE_CONFIG = {
-  businessName: "MOUNTAIN THRIFTS",
+  businessName: "TALAHEAVEN-FITS",
   slogan: "WEAR THE CULTURE.",
   storeOwnerName: "KelOnSocials969",
   ownerReseller: "KelOnSocials969",
@@ -74,7 +74,7 @@ window.STORE_CONFIG = {
   // 2. STOREFRONT COPY (EDITABLE)
   // --------------------------------------------------------------------------
   aboutSummary:
-    "Mountain Thrifts is an independent online streetwear, vintage thrift, and fashion accessory storefront operating around Bay, Laguna. Every piece is curated for Filipino streetwear enthusiasts, thrift shoppers, and accessory collectors.",
+    "Talaheaven-Fits is an independent online streetwear, vintage thrift, and fashion accessory storefront operating around Bay, Laguna. Every piece is curated for Filipino streetwear enthusiasts, thrift shoppers, and accessory collectors.",
   // Optional owner announcement shown on the About page when non-empty.
   aboutNote: "",
 
@@ -89,7 +89,7 @@ window.STORE_CONFIG = {
     // Upload your real GCash QR image to assets/images/payment/ and update the path below:
     qrImage: "assets/images/payment/gcash-qr-placeholder.svg",
     instructions:
-      "GCash payments are only available when enabled and configured by Mountain Thrifts."
+      "GCash payments are only available when enabled and configured by Talaheaven-Fits."
   },
 
   // --------------------------------------------------------------------------
@@ -102,7 +102,7 @@ window.STORE_CONFIG = {
       fee: 0,
       cashEnabled: true, // Allow "Cash upon Meet-up"
       scheduleNotice:
-        "Your preferred meet-up schedule must be confirmed by Mountain Thrifts before fulfillment.",
+        "Your preferred meet-up schedule must be confirmed by Talaheaven-Fits before fulfillment.",
       municipalities: [
         {
           id: "bay-laguna",
@@ -113,7 +113,7 @@ window.STORE_CONFIG = {
               id: "bay-point-1",
               name: "Bay, Laguna Public Meet-up Point",
               exactLocation:
-                "Public, well-lit landmark in Bay, Laguna — confirmed by Mountain Thrifts before meet-up",
+                "Public, well-lit landmark in Bay, Laguna — confirmed by Talaheaven-Fits before meet-up",
               availableDays: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
               timeSlots: [
                 "10:00 AM - 12:00 PM",
@@ -121,7 +121,7 @@ window.STORE_CONFIG = {
                 "4:00 PM - 6:00 PM"
               ],
               instructions:
-                "Please wait for confirmation from Mountain Thrifts before heading to the meet-up point.",
+                "Please wait for confirmation from Talaheaven-Fits before heading to the meet-up point.",
               available: true
             }
           ]
@@ -133,7 +133,7 @@ window.STORE_CONFIG = {
     delivery: {
       enabled: true,
       // Set a number (e.g. 80) if you have a fixed delivery fee, or keep null
-      // so customers see "Pending — to be confirmed by Mountain Thrifts".
+      // so customers see "Pending — to be confirmed by Talaheaven-Fits".
       fee: null,
       cashOnDeliveryEnabled: true, // Cash on Delivery enabled for website checkout
       deliveryMunicipalities: [
@@ -154,7 +154,7 @@ window.STORE_CONFIG = {
         "Tranca, Bay, Laguna"
       ],
       instructions:
-        "Local delivery serves Bay, Laguna barangays only. Delivery schedule and exact rider fee (if applicable) will be confirmed by Mountain Thrifts before dispatch."
+        "Local delivery serves Bay, Laguna barangays only. Delivery schedule and exact rider fee (if applicable) will be confirmed by Talaheaven-Fits before dispatch."
     },
 
     // OPTION C: SELLER-APPROVED PICKUP (DISABLED — MEET-UP & DELIVERY ONLY)

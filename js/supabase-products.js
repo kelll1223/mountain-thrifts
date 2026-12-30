@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * MOUNTAIN THRIFTS 2.0 — SUPABASE PRODUCTS, SETTINGS & REALTIME SERVICE
+ * TALAHEAVEN-FITS 2.1 — SUPABASE PRODUCTS, SETTINGS & REALTIME SERVICE
  * ============================================================================
  */
 
@@ -210,7 +210,12 @@ window.SupabaseProducts = (function () {
     if (!row || !window.STORE_CONFIG) return window.STORE_CONFIG;
     const cfg = window.STORE_CONFIG;
 
-    if (row.business_name) cfg.businessName = row.business_name;
+    const normalizeBrand = (val) =>
+      String(val || "")
+        .replace(/MOUNTAIN THRIFTS/g, "TALAHEAVEN-FITS")
+        .replace(/Mountain Thrifts/gi, "Talaheaven-Fits");
+
+    if (row.business_name) cfg.businessName = normalizeBrand(row.business_name);
     if (row.slogan) cfg.slogan = row.slogan;
     if (row.owner_reseller) cfg.ownerReseller = row.owner_reseller;
     if (row.operating_base) cfg.operatingBase = row.operating_base;
@@ -218,8 +223,8 @@ window.SupabaseProducts = (function () {
     if (typeof row.instagram_url === "string") cfg.instagramUrl = row.instagram_url;
     if (typeof row.contact_email === "string") cfg.contactEmail = row.contact_email;
     if (typeof row.contact_phone === "string") cfg.contactPhone = row.contact_phone;
-    if (row.about_summary) cfg.aboutSummary = row.about_summary;
-    if (typeof row.about_note === "string") cfg.aboutNote = row.about_note;
+    if (row.about_summary) cfg.aboutSummary = normalizeBrand(row.about_summary);
+    if (typeof row.about_note === "string") cfg.aboutNote = normalizeBrand(row.about_note);
 
     cfg.gcash = {
       ...cfg.gcash,
@@ -231,10 +236,12 @@ window.SupabaseProducts = (function () {
     };
 
     if (row.meetup_config && typeof row.meetup_config === "object" && Object.keys(row.meetup_config).length > 0) {
-      cfg.fulfillment.meetup = { ...cfg.fulfillment.meetup, ...row.meetup_config };
+      const mc = JSON.parse(normalizeBrand(JSON.stringify(row.meetup_config)));
+      cfg.fulfillment.meetup = { ...cfg.fulfillment.meetup, ...mc };
     }
     if (row.delivery_config && typeof row.delivery_config === "object" && Object.keys(row.delivery_config).length > 0) {
-      cfg.fulfillment.delivery = { ...cfg.fulfillment.delivery, ...row.delivery_config };
+      const dc = JSON.parse(normalizeBrand(JSON.stringify(row.delivery_config)));
+      cfg.fulfillment.delivery = { ...cfg.fulfillment.delivery, ...dc };
     }
     if (row.catalog_config && typeof row.catalog_config === "object" && Object.keys(row.catalog_config).length > 0) {
       const mergedSlots = Number(row.catalog_config.slotsPerCategory);

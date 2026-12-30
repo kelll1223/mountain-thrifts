@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * MOUNTAIN THRIFTS — CENTRALIZED PRODUCT CATALOG & 20-SLOT ENGINE
+ * TALAHEAVEN-FITS — CENTRALIZED PRODUCT CATALOG & 20-SLOT ENGINE
  * ============================================================================
  *
  * HOW TO MANAGE YOUR INVENTORY:
@@ -840,7 +840,7 @@ window.normalizeProduct = function (raw) {
     availableSizes.length > 0 ? availableSizes.join(", ") : String(raw.size || "").trim();
 
   const imageAlts = Array.isArray(raw.imageAlts) ? raw.imageAlts : [];
-  const name = String(raw.name || `Mountain Thrifts ${window.getCategoryLabel(raw.category)}`).trim();
+  const name = String(raw.name || `Talaheaven-Fits ${window.getCategoryLabel(raw.category)}`).trim();
 
   return {
     id: String(raw.id).trim(),

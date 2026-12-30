@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * MOUNTAIN THRIFTS — MAIN STOREFRONT & UI CONTROLLER
+ * TALAHEAVEN-FITS — MAIN STOREFRONT & UI CONTROLLER
  * ============================================================================
  * Handles navigation, 20-slot category rendering, Shop filters/search/sort,
  * Product Detail modal gallery, About/Contact config binding, and toasts.
@@ -803,7 +803,7 @@ window.UI = (function () {
               ${
                 typeof product.stockQuantity === "number"
                   ? `${product.stockQuantity} unit(s) available`
-                  : "Exact piece availability confirmed by Mountain Thrifts"
+                  : "Exact piece availability confirmed by Talaheaven-Fits"
               }
             </span>
           </div>
@@ -1060,7 +1060,7 @@ window.UI = (function () {
         cfg.storeOwnerName || cfg.ownerReseller || "KelOnSocials969";
       contactCard.innerHTML = `
         <span class="eyebrow">Store Information</span>
-        <h2 style="margin:0.35rem 0 1rem;">Mountain Thrifts</h2>
+        <h2 style="margin:0.35rem 0 1rem;">Talaheaven-Fits</h2>
         <div style="display:flex; flex-direction:column; gap:0.85rem;">
           <div>
             <strong>Store Owner:</strong><br />
@@ -1081,7 +1081,7 @@ window.UI = (function () {
               : ""
           }
           <div class="notice-box" style="margin-top:0.35rem; font-size:0.86rem;">
-            Orders, pending delivery fees, and meet-up schedules are reviewed and confirmed by Mountain Thrifts before fulfillment.
+            Orders, pending delivery fees, and meet-up schedules are reviewed and confirmed by Talaheaven-Fits before fulfillment.
           </div>
         </div>
       `;
@@ -1342,7 +1342,7 @@ window.UI = (function () {
     const st = window.CATALOG_STATE || {};
     if (st.loading) {
       el.className = "notice-box";
-      el.innerHTML = `<strong>Syncing catalog...</strong> Loading latest inventory from Mountain Thrifts database.`;
+      el.innerHTML = `<strong>Syncing catalog...</strong> Loading latest inventory from Talaheaven-Fits database.`;
       return;
     }
     if (st.error) {

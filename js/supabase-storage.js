@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * MOUNTAIN THRIFTS 2.0 — SUPABASE STORAGE SERVICE (product-images)
+ * TALAHEAVEN-FITS 2.1 — SUPABASE STORAGE SERVICE (product-images)
  * ============================================================================
  */
 
